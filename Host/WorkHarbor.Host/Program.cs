@@ -1,0 +1,92 @@
+using Microsoft.AspNetCore.Authorization;
+using Serilog;
+using Serilog.Events;
+using WorkHarbor.Identity.Api;
+using WorkHarbor.Identity.Application;
+using WorkHarbor.Identity.Infrastructure;
+using WorkHarbor.Locations.Api;
+using WorkHarbor.Locations.Application;
+using WorkHarbor.Locations.Infrastructure;
+using WorkHarbor.SharedKernel;
+using WorkHarbor.SharedKernel.AspNetCore;
+using WorkHarbor.SharedKernel.Json;
+
+const string CorsPolicy = "app";
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
+
+try
+{
+    var builder = WebApplication.CreateBuilder(args);
+
+    builder.Host.UseSerilog((context, configuration) =>
+    {
+        configuration
+            .MinimumLevel.Information()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .MinimumLevel.Override("System", LogEventLevel.Warning)
+            .Enrich.FromLogContext()
+            .Enrich.WithProperty("Application", "WorkHarbor")
+            .WriteTo.Console();
+    });
+
+    builder.Services
+        .AddSharedKernel()
+        .AddSharedOpenApi()
+        .AddSharedApiConventions()
+        .AddIdentityApplication(builder.Configuration)
+        .AddIdentityInfrastructure(builder.Configuration, builder.Environment)
+        .AddIdentityApi(builder.Configuration)
+        .AddLocationsApplication(builder.Configuration)
+        .AddLocationsInfrastructure(builder.Configuration, builder.Environment)
+        .AddLocationsApi();
+
+    builder.Services.ConfigureHttpJsonOptions(options =>
+        options.SerializerOptions.Converters.Add(new UtcDateTimeJsonConverter()));
+    builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
+        options.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter()));
+
+    var corsOrigins = builder.Configuration.GetSection("Cors:Origins").GetChildren()
+        .Select(origin => origin.Value).OfType<string>().ToArray();
+    builder.Services.AddCors(options => options.AddPolicy(CorsPolicy, policy => policy
+        .WithOrigins(corsOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
+
+    builder.Services.AddAuthorization(options =>
+    {
+        options.FallbackPolicy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .Build();
+    });
+
+    var app = builder.Build();
+
+    // Logs method/path/status only, never bodies, tokens or cookies.
+    app.UseSerilogRequestLogging();
+
+    // Order is the contract: errors outermost, OpenAPI before auth, CORS before the rate limiter so a 429 carries CORS headers,
+    // the rate limiter before authentication so a flood is refused before any token work.
+    app.UseExceptionHandler();
+    app.UseSharedOpenApi();
+    app.UseCors(CorsPolicy);
+    app.UseRateLimiter();
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    app.MapGet("/health", () => Results.Ok("Healthy")).AllowAnonymous().WithName("Health");
+    app.MapControllers();
+
+    app.Run();
+}
+catch (Exception ex) when (ex is not HostAbortedException)
+{
+    Log.Fatal(ex, "WorkHarbor host terminated unexpectedly.");
+    throw;
+}
+finally
+{
+    Log.CloseAndFlush();
+}

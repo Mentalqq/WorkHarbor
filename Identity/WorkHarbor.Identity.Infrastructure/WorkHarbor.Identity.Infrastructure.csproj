@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel.Persistence\WorkHarbor.SharedKernel.Persistence.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Identity.Application\WorkHarbor.Identity.Application.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Identity.Domain\WorkHarbor.Identity.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.10" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.19.2" />
+  </ItemGroup>
+
+</Project>

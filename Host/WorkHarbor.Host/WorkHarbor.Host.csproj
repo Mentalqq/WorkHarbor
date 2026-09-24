@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <UserSecretsId>7d1b3f0e-5a2c-4e8b-9c6d-2f4a8b1e7c53</UserSecretsId>
+  </PropertyGroup>
+
+  <!-- The only runnable web app and the only place that composes Infrastructure; module .Api projects are libraries. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel.AspNetCore\WorkHarbor.SharedKernel.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\Identity\WorkHarbor.Identity.Api\WorkHarbor.Identity.Api.csproj" />
+    <ProjectReference Include="..\..\Identity\WorkHarbor.Identity.Application\WorkHarbor.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\Identity\WorkHarbor.Identity.Infrastructure\WorkHarbor.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Api\WorkHarbor.Locations.Api.csproj" />
+    <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Application\WorkHarbor.Locations.Application.csproj" />
+    <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Infrastructure\WorkHarbor.Locations.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>
