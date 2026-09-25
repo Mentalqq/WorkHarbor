@@ -5,6 +5,7 @@
     <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel.Persistence\WorkHarbor.SharedKernel.Persistence.csproj" />
     <ProjectReference Include="..\WorkHarbor.Identity.Application\WorkHarbor.Identity.Application.csproj" />
     <ProjectReference Include="..\WorkHarbor.Identity.Domain\WorkHarbor.Identity.Domain.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Identity.Contracts\WorkHarbor.Identity.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -12,7 +13,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.10" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.10" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.19.2" />
   </ItemGroup>

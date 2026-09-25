@@ -4,10 +4,10 @@ Two pieces run together: the .NET backend (`WorkHarbor.Host`) and the Expo app (
 
 ## 1. Database
 
-Docker Desktop must be running. Start the shared SQL Server container:
+Docker Desktop must be running. Start the shared PostgreSQL container:
 
 ```
-docker start airoot-mssql
+docker start airoot-postgres
 ```
 
 The backend creates its own databases automatically on first run (see "First run" below).
@@ -34,11 +34,32 @@ To stop it: close the terminal, or find and kill the process listening on port 5
 
 ### First run / after a schema change
 
-In Development, the host applies any pending EF Core migration automatically on startup and creates the database if it doesn't exist yet (`WorkHarbor_Identity`, `WorkHarbor_Locations`). If the model and the latest migration don't match, startup fails on purpose with a message telling you to add a migration — that's a safety check, not a bug.
+In Development, the host applies any pending EF Core migration automatically on startup and creates each module's database if it doesn't exist yet (`workharbor_identity`, `workharbor_locations`, `workharbor_specialists`, `workharbor_files`, `workharbor_notifications`), with one schema and one `__ef_migrations_history` table per module. If the model and the latest migration don't match, startup fails on purpose with a message telling you to add a migration — that's a safety check, not a bug.
 
-`InitialIdentity` and `InitialLocations` were regenerated in place (Block B: coordinates, address, language), so a database created from the earlier versions must be dropped before the next run. Address lookup calls Nominatim through the backend (`Locations:Geocoding` in `appsettings.json`), so the host needs internet access.
+Each module has a single `Initial<Module>` migration that is regenerated in place while the product is pre-launch, so a database created from an earlier version must be dropped before the next run:
+
+```
+docker exec airoot-postgres psql -U postgres -c "DROP DATABASE workharbor_identity" -c "DROP DATABASE workharbor_locations" -c "DROP DATABASE workharbor_specialists" -c "DROP DATABASE workharbor_files" -c "DROP DATABASE workharbor_notifications"
+```
+
+Address lookup calls Nominatim through the backend (`Locations:Geocoding` in `appsettings.json`), so the host needs internet access.
 
 The `Locations` module's region/city data (Egypt, Ukraine) is seeded separately from a GeoNames import — an empty freshly-migrated database has the tables but no rows until that import runs.
+
+### Dev databases and test data (Scripts/)
+
+`Scripts/dev-db.ps1` recreates the local databases and keeps test data as SQL files in `Scripts/Data/<module>.sql`. It reads the databases from `appsettings.Development.json`, refuses non-localhost hosts, and works from any directory. `-Modules` is optional (default: all), e.g. `-Modules identity,specialists`.
+
+| Action | What it does | Example |
+|---|---|---|
+| `regenerate` | Moves the module's `Persistence/Migrations` to `%TEMP%\workharbor-old-migrations\<timestamp>\`, then generates one fresh `Initial<Module>` migration | `.\Scripts\dev-db.ps1 regenerate -Modules notifications` |
+| `reset` | Drops each database, recreates it from the migration, then applies the data files | `.\Scripts\dev-db.ps1 reset` |
+| `apply` | Loads `Scripts/Data/<module>.sql` into the existing database (safe to re-run) | `.\Scripts\dev-db.ps1 apply -Modules specialists` |
+| `export` | Dumps the module's current rows to `Scripts/Data/<module>.sql` (skips `otp_codes` and `refresh_sessions`) | `.\Scripts\dev-db.ps1 export` |
+
+- Model changed: `regenerate`, then `reset`.
+- Add test data by creating it through the app or with SQL, then `export`.
+- `Data/locations.sql` freezes the city list (the GeoNames import is skipped once countries exist). To re-import from GeoNames, delete `Scripts/Data/locations.sql` and run `reset -Modules locations`, or run `export` again after changing the data.
 
 ## 3. Expo app
 

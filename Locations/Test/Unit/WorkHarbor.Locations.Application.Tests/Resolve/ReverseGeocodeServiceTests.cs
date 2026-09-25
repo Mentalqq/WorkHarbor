@@ -20,8 +20,8 @@ public class ReverseGeocodeServiceTests
     {
         _countries.GetEnabledAsync(Arg.Any<CancellationToken>()).Returns(
         [
-            CountryEntity.Create("UA", "Ukraine", "+380", 48.3794, 31.1656, 5, isEnabled: true),
-            CountryEntity.Create("EG", "Egypt", "+20", 26.8206, 30.8025, 5, isEnabled: true),
+            CountryEntity.Create("UA", "Ukraine", "+380", "UAH", 48.3794, 31.1656, 5, isEnabled: true),
+            CountryEntity.Create("EG", "Egypt", "+20", "EGP", 26.8206, 30.8025, 5, isEnabled: true),
         ]);
         _candidates.FindInBoxAsync(Arg.Any<string>(), Arg.Any<GeoBoundingBox>(), Arg.Any<CancellationToken>()).Returns([]);
         _sut = new ReverseGeocodeService(_geocoder, _countries, _candidates, new CityResolveOptions { MaxMatchDistanceKm = 25 });

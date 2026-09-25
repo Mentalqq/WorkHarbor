@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Files.Contracts\WorkHarbor.Files.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -69,7 +69,7 @@ public sealed class PhoneSignInService
 
         challenge.Consume(now);
 
-        return await _signIn.CompleteAsync(AuthCredentialEntity.CreateFromPhone(phone), fullName: null, cancellationToken);
+        return await _signIn.CompleteAsync(AuthCredentialEntity.CreateFromPhone(phone), fullName: null, photo: null, cancellationToken);
     }
 
     // Counted from the stored challenges, so the limits hold across instances and need no request-body buffering.

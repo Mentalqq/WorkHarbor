@@ -25,6 +25,12 @@ public sealed class UserRepository : IUserRepository
             .OrderBy(u => u.CreatedAt).ThenBy(u => u.Id)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<UserEntity?> FindOldestByAuthCredentialForUpdateAsync(Guid authCredentialId, CancellationToken cancellationToken) =>
+        _db.Users
+            .Where(u => u.AuthCredentialId == authCredentialId)
+            .OrderBy(u => u.CreatedAt).ThenBy(u => u.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<UserEntity>> ListByAuthCredentialAsync(Guid authCredentialId, CancellationToken cancellationToken) =>
         await _db.Users.AsNoTracking()
             .Where(u => u.AuthCredentialId == authCredentialId)

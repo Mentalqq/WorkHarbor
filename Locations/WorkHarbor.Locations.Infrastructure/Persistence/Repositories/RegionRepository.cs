@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkHarbor.Locations.Application.Search;
 using WorkHarbor.Locations.Domain.Entities;
+using WorkHarbor.SharedKernel.Persistence;
 
 namespace WorkHarbor.Locations.Infrastructure.Persistence.Repositories;
 
@@ -24,9 +25,11 @@ public sealed class RegionRepository : IRegionRepository
         if (countryId is null)
             return [];
 
+        var pattern = LikePattern.Contains(query);
+
         return await _db.Regions.AsNoTracking()
             .Where(r => r.CountryId == countryId)
-            .Where(r => query == "" || r.Name.Contains(query))
+            .Where(r => EF.Functions.ILike(r.Name, pattern))
             .OrderBy(r => r.Name)
             .Take(maxResults)
             .ToListAsync(cancellationToken);

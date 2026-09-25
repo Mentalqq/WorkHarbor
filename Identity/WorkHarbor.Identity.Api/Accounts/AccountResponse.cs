@@ -1,5 +1,6 @@
 using WorkHarbor.Identity.Api.Users;
 using WorkHarbor.Identity.Application.Accounts;
+using WorkHarbor.SharedKernel.AspNetCore;
 
 namespace WorkHarbor.Identity.Api.Accounts;
 
@@ -14,7 +15,7 @@ public sealed record AccountResponse(
         new(
             account.Id,
             account.FullName,
-            account.Role is { } role ? WireFormat.ToWire(role) : null,
+            account.Role is { } role ? EnumWireFormat.ToWire(role) : null,
             account.Location is null ? null : LocationResponse.From(account.Location),
             account.IsRegistrationComplete);
 }

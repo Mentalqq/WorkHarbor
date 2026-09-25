@@ -5,6 +5,9 @@ namespace WorkHarbor.SharedKernel.Persistence;
 
 public static class BaseEntityModelBuilderExtensions
 {
+    // xmin is Postgres's system row-version column: a shadow property, so the domain holds no persistence type and no migration column is emitted.
+    private const string ConcurrencyTokenColumn = "xmin";
+
     // Owned types and derived types are skipped: the filter and the row version belong to the root entity's table.
     public static ModelBuilder ApplyBaseEntityConventions(this ModelBuilder modelBuilder)
     {
@@ -14,7 +17,8 @@ public static class BaseEntityModelBuilderExtensions
 
         foreach (var root in roots)
         {
-            modelBuilder.Entity(root.ClrType).Property(nameof(BaseEntity.RowVersion)).IsRowVersion().IsRequired();
+            modelBuilder.Entity(root.ClrType).Property(typeof(uint), ConcurrencyTokenColumn)
+                .HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
             root.SetQueryFilter(NotDeleted(root.ClrType));
         }
 

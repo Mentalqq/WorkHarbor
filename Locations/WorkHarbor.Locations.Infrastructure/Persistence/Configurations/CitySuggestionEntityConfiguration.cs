@@ -8,7 +8,6 @@ public sealed class CitySuggestionEntityConfiguration : IEntityTypeConfiguration
 {
     public void Configure(EntityTypeBuilder<CitySuggestionEntity> builder)
     {
-        builder.ToTable("CitySuggestions");
         builder.HasKey(s => s.Id);
 
         builder.Property(s => s.CountryCode).HasMaxLength(2).IsFixedLength().IsRequired();

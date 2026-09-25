@@ -32,7 +32,7 @@ public class ExternalSignInServiceTests
     public async Task SignInAsync_FirstSightOfIdentity_CreatesCredentialAndAccountWithProviderDetails()
     {
         _validator.ValidateAsync(AuthProvider.Google, "token", Arg.Any<CancellationToken>())
-            .Returns(new ExternalIdentity("sub-1", "ann@example.com", "Ann Lee"));
+            .Returns(new ExternalIdentity("sub-1", "ann@example.com", "Ann Lee", null));
         _credentials.FindByIdentityAsync(AuthProvider.Google, "sub-1", Arg.Any<CancellationToken>()).Returns((AuthCredentialEntity?)null);
         AuthCredentialEntity? credential = null;
         UserEntity? account = null;
@@ -58,9 +58,9 @@ public class ExternalSignInServiceTests
         var credential = AuthCredentialEntity.CreateFromExternal(AuthProvider.Apple, "sub-2", null);
         var oldest = AccountOf(credential);
         _validator.ValidateAsync(AuthProvider.Apple, "token", Arg.Any<CancellationToken>())
-            .Returns(new ExternalIdentity("sub-2", null, "Ignored For Known Credential"));
+            .Returns(new ExternalIdentity("sub-2", null, "Ignored For Known Credential", null));
         _credentials.FindByIdentityAsync(AuthProvider.Apple, "sub-2", Arg.Any<CancellationToken>()).Returns(credential);
-        _users.FindOldestByAuthCredentialAsync(credential.Id, Arg.Any<CancellationToken>()).Returns(oldest);
+        _users.FindOldestByAuthCredentialForUpdateAsync(credential.Id, Arg.Any<CancellationToken>()).Returns(oldest);
         var issued = new List<RefreshSessionEntity>();
         _sessions.When(s => s.Add(Arg.Any<RefreshSessionEntity>())).Do(call => issued.AddRange(call.Args().OfType<RefreshSessionEntity>()));
 
@@ -72,6 +72,51 @@ public class ExternalSignInServiceTests
         _users.DidNotReceive().Add(Arg.Any<UserEntity>());
         Assert.Equal(oldest.Id, Assert.Single(issued).UserId);
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task SignInAsync_KnownCredentialWithNewPicture_RefreshesTheAccountsExternalPhotoUrl()
+    {
+        var credential = AuthCredentialEntity.CreateFromExternal(AuthProvider.Google, "sub-4", null);
+        var account = AccountOf(credential);
+        account.SetExternalPhotoUrl("https://example.com/old.jpg");
+        _validator.ValidateAsync(AuthProvider.Google, "token", Arg.Any<CancellationToken>())
+            .Returns(new ExternalIdentity("sub-4", null, null, "https://example.com/new.jpg"));
+        _credentials.FindByIdentityAsync(AuthProvider.Google, "sub-4", Arg.Any<CancellationToken>()).Returns(credential);
+        _users.FindOldestByAuthCredentialForUpdateAsync(credential.Id, Arg.Any<CancellationToken>()).Returns(account);
+
+        var session = await _sut.SignInAsync(AuthProvider.Google, "token", CancellationToken.None);
+
+        Assert.Equal("https://example.com/new.jpg", account.ExternalPhotoUrl);
+        Assert.Equal("https://example.com/new.jpg", session.User.ExternalPhotoUrl);
+    }
+
+    [Fact]
+    public async Task SignInAsync_KnownCredentialWithNoPicture_ClearsTheAccountsExternalPhotoUrl()
+    {
+        var credential = AuthCredentialEntity.CreateFromExternal(AuthProvider.Google, "sub-5", null);
+        var account = AccountOf(credential);
+        account.SetExternalPhotoUrl("https://example.com/old.jpg");
+        _validator.ValidateAsync(AuthProvider.Google, "token", Arg.Any<CancellationToken>())
+            .Returns(new ExternalIdentity("sub-5", null, null, null));
+        _credentials.FindByIdentityAsync(AuthProvider.Google, "sub-5", Arg.Any<CancellationToken>()).Returns(credential);
+        _users.FindOldestByAuthCredentialForUpdateAsync(credential.Id, Arg.Any<CancellationToken>()).Returns(account);
+
+        await _sut.SignInAsync(AuthProvider.Google, "token", CancellationToken.None);
+
+        Assert.Null(account.ExternalPhotoUrl);
+    }
+
+    [Fact]
+    public async Task SignInAsync_FirstSightWithPicture_StoresItOnTheNewAccount()
+    {
+        _validator.ValidateAsync(AuthProvider.Google, "token", Arg.Any<CancellationToken>())
+            .Returns(new ExternalIdentity("sub-6", null, "Ann", "https://example.com/a.jpg"));
+        _credentials.FindByIdentityAsync(AuthProvider.Google, "sub-6", Arg.Any<CancellationToken>()).Returns((AuthCredentialEntity?)null);
+
+        var session = await _sut.SignInAsync(AuthProvider.Google, "token", CancellationToken.None);
+
+        Assert.Equal("https://example.com/a.jpg", session.User.ExternalPhotoUrl);
     }
 
     [Fact]
@@ -102,10 +147,10 @@ public class ExternalSignInServiceTests
         var winner = AuthCredentialEntity.CreateFromExternal(AuthProvider.Google, "sub-3", null);
         var winnersAccount = AccountOf(winner);
         _validator.ValidateAsync(AuthProvider.Google, "token", Arg.Any<CancellationToken>())
-            .Returns(new ExternalIdentity("sub-3", null, null));
+            .Returns(new ExternalIdentity("sub-3", null, null, null));
         _credentials.FindByIdentityAsync(AuthProvider.Google, "sub-3", Arg.Any<CancellationToken>())
             .Returns((AuthCredentialEntity?)null, winner);
-        _users.FindOldestByAuthCredentialAsync(winner.Id, Arg.Any<CancellationToken>()).Returns(winnersAccount);
+        _users.FindOldestByAuthCredentialForUpdateAsync(winner.Id, Arg.Any<CancellationToken>()).Returns(winnersAccount);
         _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
             .Returns(Task.FromException(new DuplicateAuthCredentialException(new Exception())), Task.CompletedTask);
 

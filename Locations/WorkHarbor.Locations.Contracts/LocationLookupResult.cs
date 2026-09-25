@@ -7,4 +7,6 @@ public sealed record LocationLookupResult(
     string RegionName,
     Guid CountryId,
     string CountryName,
-    string CountryIsoCode);
+    string CountryIsoCode,
+    string TimeZoneId,
+    string CurrencyCode);

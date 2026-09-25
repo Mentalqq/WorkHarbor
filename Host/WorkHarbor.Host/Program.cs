@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Serilog;
 using Serilog.Events;
+using WorkHarbor.Files.Api;
+using WorkHarbor.Files.Application;
+using WorkHarbor.Files.Infrastructure;
 using WorkHarbor.Identity.Api;
 using WorkHarbor.Identity.Application;
 using WorkHarbor.Identity.Infrastructure;
@@ -10,6 +13,12 @@ using WorkHarbor.Locations.Infrastructure;
 using WorkHarbor.SharedKernel;
 using WorkHarbor.SharedKernel.AspNetCore;
 using WorkHarbor.SharedKernel.Json;
+using WorkHarbor.Notifications.Api;
+using WorkHarbor.Notifications.Application;
+using WorkHarbor.Notifications.Infrastructure;
+using WorkHarbor.Specialists.Api;
+using WorkHarbor.Specialists.Application;
+using WorkHarbor.Specialists.Infrastructure;
 
 const string CorsPolicy = "app";
 
@@ -41,12 +50,27 @@ try
         .AddIdentityApi(builder.Configuration)
         .AddLocationsApplication(builder.Configuration)
         .AddLocationsInfrastructure(builder.Configuration, builder.Environment)
-        .AddLocationsApi();
+        .AddLocationsApi()
+        .AddSpecialistsApplication()
+        .AddSpecialistsInfrastructure(builder.Configuration, builder.Environment)
+        .AddSpecialistsApi()
+        .AddFilesApplication(builder.Configuration)
+        .AddFilesInfrastructure(builder.Configuration, builder.Environment)
+        .AddFilesApi()
+        .AddNotificationsApplication()
+        .AddNotificationsInfrastructure(builder.Configuration, builder.Environment)
+        .AddNotificationsApi();
 
     builder.Services.ConfigureHttpJsonOptions(options =>
-        options.SerializerOptions.Converters.Add(new UtcDateTimeJsonConverter()));
+    {
+        options.SerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
+        options.SerializerOptions.Converters.Add(new TimeOnlyJsonConverter());
+    });
     builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
-        options.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter()));
+    {
+        options.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
+        options.JsonSerializerOptions.Converters.Add(new TimeOnlyJsonConverter());
+    });
 
     var corsOrigins = builder.Configuration.GetSection("Cors:Origins").GetChildren()
         .Select(origin => origin.Value).OfType<string>().ToArray();

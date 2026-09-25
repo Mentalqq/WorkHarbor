@@ -9,11 +9,12 @@ public class CountryEntityTests
         string? isoCode = "EG",
         string? name = "Egypt",
         string? dialCode = "+20",
+        string? currencyCode = "EGP",
         double latitude = 26.8206,
         double longitude = 30.8025,
         double defaultZoom = 5,
         bool isEnabled = true) =>
-        CountryEntity.Create(isoCode, name, dialCode, latitude, longitude, defaultZoom, isEnabled);
+        CountryEntity.Create(isoCode, name, dialCode, currencyCode, latitude, longitude, defaultZoom, isEnabled);
 
     [Fact]
     public void Create_ValidInput_UppercasesTheIsoCodeAndTrimsTheNameAndDialCode()
@@ -93,6 +94,26 @@ public class CountryEntityTests
     public void Create_InvalidDialCode_Throws(string? dialCode)
     {
         Assert.Throws<DomainRuleViolationException>(() => Create(dialCode: dialCode));
+    }
+
+    [Fact]
+    public void Create_CurrencyCode_IsUppercasedAndTrimmed()
+    {
+        var country = Create(currencyCode: " egp ");
+
+        Assert.Equal("EGP", country.CurrencyCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("EG")]
+    [InlineData("EGPP")]
+    [InlineData("E1P")]
+    public void Create_InvalidCurrencyCode_Throws(string? currencyCode)
+    {
+        Assert.Throws<DomainRuleViolationException>(() => Create(currencyCode: currencyCode));
     }
 
     [Fact]

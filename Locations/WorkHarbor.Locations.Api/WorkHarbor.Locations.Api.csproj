@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel.AspNetCore\WorkHarbor.SharedKernel.AspNetCore.csproj" />
     <ProjectReference Include="..\WorkHarbor.Locations.Application\WorkHarbor.Locations.Application.csproj" />
     <ProjectReference Include="..\WorkHarbor.Locations.Domain\WorkHarbor.Locations.Domain.csproj" />
   </ItemGroup>

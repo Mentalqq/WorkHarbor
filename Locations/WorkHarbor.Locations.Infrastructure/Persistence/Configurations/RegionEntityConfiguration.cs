@@ -8,12 +8,11 @@ public sealed class RegionEntityConfiguration : IEntityTypeConfiguration<RegionE
 {
     public void Configure(EntityTypeBuilder<RegionEntity> builder)
     {
-        builder.ToTable("Regions");
         builder.HasKey(r => r.Id);
 
         builder.HasOne<CountryEntity>().WithMany().HasForeignKey(r => r.CountryId).OnDelete(DeleteBehavior.Restrict);
         builder.Property(r => r.Name).HasMaxLength(RegionEntity.MaxNameLength).IsRequired();
 
-        builder.HasIndex(r => new { r.CountryId, r.Name }).HasDatabaseName("IX_Regions_CountryId_Name");
+        builder.HasIndex(r => new { r.CountryId, r.Name }).HasDatabaseName("ix_regions_country_id_name");
     }
 }

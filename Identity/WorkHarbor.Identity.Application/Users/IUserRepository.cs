@@ -10,6 +10,8 @@ public interface IUserRepository
 
     Task<UserEntity?> FindOldestByAuthCredentialAsync(Guid authCredentialId, CancellationToken cancellationToken);
 
+    Task<UserEntity?> FindOldestByAuthCredentialForUpdateAsync(Guid authCredentialId, CancellationToken cancellationToken);
+
     // Oldest first.
     Task<IReadOnlyList<UserEntity>> ListByAuthCredentialAsync(Guid authCredentialId, CancellationToken cancellationToken);
 

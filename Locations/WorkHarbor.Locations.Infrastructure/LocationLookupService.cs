@@ -19,6 +19,6 @@ public sealed class LocationLookupService : ILocationLookup
          join country in _db.Countries.AsNoTracking() on region.CountryId equals country.Id
          where city.Id == cityId
          select new LocationLookupResult(
-             city.Id, city.Name, region.Id, region.Name, country.Id, country.Name, country.IsoCode))
+             city.Id, city.Name, region.Id, region.Name, country.Id, country.Name, country.IsoCode, city.TimeZone, country.CurrencyCode))
         .SingleOrDefaultAsync(cancellationToken);
 }

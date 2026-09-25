@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using WorkHarbor.Files.Contracts;
 using WorkHarbor.Identity.Application.Auth;
 using WorkHarbor.Identity.Application.Users;
 using WorkHarbor.Identity.Domain.Entities;
@@ -11,6 +13,7 @@ public class UserProfileServiceTests
     private readonly IUserRepository _users = Substitute.For<IUserRepository>();
     private readonly IAuthCredentialRepository _credentials = Substitute.For<IAuthCredentialRepository>();
     private readonly IIdentityUnitOfWork _unitOfWork = Substitute.For<IIdentityUnitOfWork>();
+    private readonly IFileStorage _files = Substitute.For<IFileStorage>();
     private readonly UserProfileService _sut;
     private readonly AuthCredentialEntity _credential = AuthCredentialEntity.CreateFromPhone("+380501234567");
     private readonly UserEntity _user;
@@ -21,7 +24,99 @@ public class UserProfileServiceTests
         _credentials.FindByIdAsync(_credential.Id, Arg.Any<CancellationToken>()).Returns(_credential);
         _users.FindByIdAsync(_user.Id, Arg.Any<CancellationToken>()).Returns(_user);
         _users.FindByIdForUpdateAsync(_user.Id, Arg.Any<CancellationToken>()).Returns(_user);
-        _sut = new UserProfileService(_users, _credentials, _unitOfWork);
+        _sut = new UserProfileService(_users, _credentials, _unitOfWork, _files, NullLogger<UserProfileService>.Instance);
+    }
+
+    [Fact]
+    public async Task SetPhotoAsync_ValidFile_MarksItAttachedBeforeSavingAndReturnsIt()
+    {
+        var fileId = Guid.CreateVersion7();
+
+        var profile = await _sut.SetPhotoAsync(_user.Id, fileId, CancellationToken.None);
+
+        Assert.Equal(fileId, profile.PhotoFileId);
+        Received.InOrder(() =>
+        {
+            _files.MarkAttachedAsync(FilePurpose.ProfilePhoto, fileId, _user.Id, Arg.Any<CancellationToken>());
+            _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>());
+        });
+    }
+
+    [Fact]
+    public async Task SetPhotoAsync_FileIsAlreadyTheCurrentPhoto_ReturnsTheProfileWithoutTouchingStorageOrSaving()
+    {
+        var fileId = Guid.CreateVersion7();
+        _user.SetPhoto(fileId);
+
+        var profile = await _sut.SetPhotoAsync(_user.Id, fileId, CancellationToken.None);
+
+        Assert.Equal(fileId, profile.PhotoFileId);
+        await _files.DidNotReceive().MarkAttachedAsync(
+            Arg.Any<FilePurpose>(), Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task SetPhotoAsync_FileRejectedByStorage_ThrowsWithoutSavingOrChangingThePhoto()
+    {
+        var fileId = Guid.CreateVersion7();
+        _files.MarkAttachedAsync(FilePurpose.ProfilePhoto, fileId, _user.Id, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new InvalidOperationException()));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.SetPhotoAsync(_user.Id, fileId, CancellationToken.None));
+
+        Assert.Null(_user.PhotoFileId);
+        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task SetPhotoAsync_ReplacingAPhoto_DeletesThePreviousFileAfterSaving()
+    {
+        var previous = Guid.CreateVersion7();
+        var replacement = Guid.CreateVersion7();
+        _user.SetPhoto(previous);
+
+        await _sut.SetPhotoAsync(_user.Id, replacement, CancellationToken.None);
+
+        Received.InOrder(() =>
+        {
+            _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>());
+            _files.DeleteAsync(previous, _user.Id, Arg.Any<CancellationToken>());
+        });
+    }
+
+    [Fact]
+    public async Task SetPhotoAsync_PreviousFileDeleteFails_StillReturnsTheNewPhoto()
+    {
+        var replacement = Guid.CreateVersion7();
+        _user.SetPhoto(Guid.CreateVersion7());
+        _files.DeleteAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new InvalidOperationException()));
+
+        var profile = await _sut.SetPhotoAsync(_user.Id, replacement, CancellationToken.None);
+
+        Assert.Equal(replacement, profile.PhotoFileId);
+    }
+
+    [Fact]
+    public async Task ClearPhotoAsync_ExistingPhoto_ClearsItSavesAndDeletesTheOldFile()
+    {
+        var previous = Guid.CreateVersion7();
+        _user.SetPhoto(previous);
+
+        var profile = await _sut.ClearPhotoAsync(_user.Id, CancellationToken.None);
+
+        Assert.Null(profile.PhotoFileId);
+        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+        await _files.Received(1).DeleteAsync(previous, _user.Id, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ClearPhotoAsync_NoPhoto_DeletesNothing()
+    {
+        await _sut.ClearPhotoAsync(_user.Id, CancellationToken.None);
+
+        await _files.DidNotReceive().DeleteAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]

@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace WorkHarbor.SharedKernel.Json;
 
-// SQL Server datetime2 round-trips as Kind=Unspecified, which System.Text.Json writes without a "Z"; JS then parses it as local time.
+// Fixed-width wire format with a "Z", and inbound zone-less values become Utc: Npgsql refuses to write a non-Utc DateTime.
 public sealed class UtcDateTimeJsonConverter : JsonConverter<DateTime>
 {
     private const string Format = "yyyy-MM-ddTHH:mm:ss.fffffffZ";

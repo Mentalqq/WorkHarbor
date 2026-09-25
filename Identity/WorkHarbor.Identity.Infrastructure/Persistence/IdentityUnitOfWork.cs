@@ -1,16 +1,13 @@
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using WorkHarbor.Identity.Application;
 using WorkHarbor.Identity.Application.Auth;
 using WorkHarbor.Identity.Infrastructure.Persistence.Configurations;
+using WorkHarbor.SharedKernel.Persistence;
 
 namespace WorkHarbor.Identity.Infrastructure.Persistence;
 
 public sealed class IdentityUnitOfWork : IIdentityUnitOfWork
 {
-    // SQL Server duplicate-key errors: 2601 (unique index), 2627 (unique constraint).
-    private static readonly int[] DuplicateKeyErrorNumbers = [2601, 2627];
-
     private readonly IdentityModuleDbContext _db;
 
     public IdentityUnitOfWork(IdentityModuleDbContext db)
@@ -30,15 +27,10 @@ public sealed class IdentityUnitOfWork : IIdentityUnitOfWork
             _db.ChangeTracker.Clear();
             throw new ConcurrencyConflictException(ex);
         }
-        catch (DbUpdateException ex) when (IsDuplicateIdentity(ex))
+        catch (DbUpdateException ex) when (ex.IsUniqueViolationOn(AuthCredentialEntityConfiguration.UniqueIdentityIndexName))
         {
             _db.ChangeTracker.Clear();
             throw new DuplicateAuthCredentialException(ex);
         }
     }
-
-    private static bool IsDuplicateIdentity(DbUpdateException exception) =>
-        exception.InnerException is SqlException sql
-        && DuplicateKeyErrorNumbers.Contains(sql.Number)
-        && sql.Message.Contains(AuthCredentialEntityConfiguration.UniqueIdentityIndexName, StringComparison.Ordinal);
 }

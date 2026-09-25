@@ -6,7 +6,7 @@ public static class GeoNamesCountries
 {
     public static readonly IReadOnlyList<GeoNamesCountrySource> All =
     [
-        new("EG", "Egypt", "EG.zip", "+20", 26.8206, 30.8025, 5),
-        new("UA", "Ukraine", "UA.zip", "+380", 48.3794, 31.1656, 5),
+        new("EG", "Egypt", "EG.zip", "+20", "EGP", 26.8206, 30.8025, 5),
+        new("UA", "Ukraine", "UA.zip", "+380", "UAH", 48.3794, 31.1656, 5),
     ];
 }

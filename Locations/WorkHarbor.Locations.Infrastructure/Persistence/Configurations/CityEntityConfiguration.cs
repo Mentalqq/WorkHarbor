@@ -8,7 +8,6 @@ public sealed class CityEntityConfiguration : IEntityTypeConfiguration<CityEntit
 {
     public void Configure(EntityTypeBuilder<CityEntity> builder)
     {
-        builder.ToTable("Cities");
         builder.HasKey(c => c.Id);
 
         builder.HasOne<RegionEntity>().WithMany().HasForeignKey(c => c.RegionId).OnDelete(DeleteBehavior.Restrict);
@@ -17,6 +16,6 @@ public sealed class CityEntityConfiguration : IEntityTypeConfiguration<CityEntit
         builder.Property(c => c.Latitude).IsRequired();
         builder.Property(c => c.Longitude).IsRequired();
 
-        builder.HasIndex(c => new { c.RegionId, c.Name }).HasDatabaseName("IX_Cities_RegionId_Name");
+        builder.HasIndex(c => new { c.RegionId, c.Name }).HasDatabaseName("ix_cities_region_id_name");
     }
 }

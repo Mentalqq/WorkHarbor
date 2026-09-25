@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using WorkHarbor.SharedKernel.Persistence;
 using Microsoft.Extensions.Options;
 using WorkHarbor.Locations.Application;
 using WorkHarbor.Locations.Application.Countries;
@@ -33,8 +34,7 @@ public static class ServiceCollectionExtensions
             var connectionString = configuration.GetConnectionString(ConnectionStringName)
                 ?? throw new InvalidOperationException($"Missing connection string '{ConnectionStringName}'.");
 
-            options.UseSqlServer(connectionString, sql =>
-                sql.MigrationsAssembly(typeof(LocationsModuleDbContext).Assembly.FullName));
+            options.UseModuleNpgsql<LocationsModuleDbContext>(connectionString, LocationsModuleDbContext.Schema);
         });
 
         services.AddScoped<IRegionRepository, RegionRepository>();

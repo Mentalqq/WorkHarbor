@@ -10,27 +10,24 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<UserEntit
 {
     public void Configure(EntityTypeBuilder<UserEntity> builder)
     {
-        builder.ToTable("Users");
         builder.HasKey(u => u.Id);
 
         builder.HasOne<AuthCredentialEntity>().WithMany().HasForeignKey(u => u.AuthCredentialId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasIndex(u => new { u.AuthCredentialId, u.CreatedAt }).HasDatabaseName("IX_Users_AuthCredentialId_CreatedAt");
+        builder.HasIndex(u => new { u.AuthCredentialId, u.CreatedAt }).HasDatabaseName("ix_users_auth_credential_id_created_at");
 
         builder.Property(u => u.FullName).HasMaxLength(UserEntity.MaxFullNameLength);
         builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
 
         builder.OwnsOne(u => u.Location, location =>
         {
-            location.Property(l => l.CountryCode).HasColumnName("LocationCountryCode").HasMaxLength(2).IsFixedLength().IsRequired();
-            location.Property(l => l.City).HasColumnName("LocationCity").HasMaxLength(Location.MaxCityLength).IsRequired();
-            location.Property(l => l.Region).HasColumnName("LocationRegion").HasMaxLength(Location.MaxRegionLength);
-            location.Property(l => l.Address).HasColumnName("LocationAddress").HasMaxLength(Location.MaxAddressLength).IsRequired();
-            location.Property(l => l.Latitude).HasColumnName("LocationLatitude");
-            location.Property(l => l.Longitude).HasColumnName("LocationLongitude");
-            location.Property(l => l.PostalCode).HasColumnName("LocationPostalCode").HasMaxLength(Location.MaxPostalCodeLength);
-            location.Property(l => l.IsAddressPrivate).HasColumnName("LocationIsAddressPrivate");
+            location.Property(l => l.CountryCode).HasMaxLength(2).IsFixedLength().IsRequired();
+            location.Property(l => l.City).HasMaxLength(Location.MaxCityLength).IsRequired();
+            location.Property(l => l.Region).HasMaxLength(Location.MaxRegionLength);
+            location.Property(l => l.Address).HasMaxLength(Location.MaxAddressLength).IsRequired();
+            location.Property(l => l.PostalCode).HasMaxLength(Location.MaxPostalCodeLength);
         });
 
         builder.Property(u => u.Language).HasMaxLength(SupportedLanguages.MaxCodeLength);
+        builder.Property(u => u.ExternalPhotoUrl).HasMaxLength(UserEntity.MaxExternalPhotoUrlLength);
     }
 }

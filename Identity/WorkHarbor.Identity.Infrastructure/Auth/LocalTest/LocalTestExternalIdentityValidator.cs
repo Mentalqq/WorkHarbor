@@ -14,7 +14,7 @@ public sealed class LocalTestExternalIdentityValidator : IExternalIdentityValida
         if (parts.Length != 4 || parts[0] != Prefix || string.IsNullOrWhiteSpace(parts[1]))
             throw new InvalidExternalTokenException();
 
-        return Task.FromResult(new ExternalIdentity(parts[1], NullIfBlank(parts[2]), NullIfBlank(parts[3])));
+        return Task.FromResult(new ExternalIdentity(parts[1], NullIfBlank(parts[2]), NullIfBlank(parts[3]), PictureUrl: null));
     }
 
     private static string? NullIfBlank(string value) => string.IsNullOrWhiteSpace(value) ? null : value;

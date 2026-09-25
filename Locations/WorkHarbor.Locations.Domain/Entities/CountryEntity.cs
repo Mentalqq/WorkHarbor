@@ -16,6 +16,8 @@ public sealed class CountryEntity : BaseEntity
 
     public string DialCode { get; private set; }
 
+    public string CurrencyCode { get; private set; }
+
     public double Latitude { get; private set; }
 
     public double Longitude { get; private set; }
@@ -25,11 +27,19 @@ public sealed class CountryEntity : BaseEntity
     public bool IsEnabled { get; private set; }
 
     private CountryEntity(
-        string isoCode, string name, string dialCode, double latitude, double longitude, double defaultZoom, bool isEnabled)
+        string isoCode,
+        string name,
+        string dialCode,
+        string currencyCode,
+        double latitude,
+        double longitude,
+        double defaultZoom,
+        bool isEnabled)
     {
         IsoCode = isoCode;
         Name = name;
         DialCode = dialCode;
+        CurrencyCode = currencyCode;
         Latitude = latitude;
         Longitude = longitude;
         DefaultZoom = defaultZoom;
@@ -40,6 +50,7 @@ public sealed class CountryEntity : BaseEntity
         string? isoCode,
         string? name,
         string? dialCode,
+        string? currencyCode,
         double latitude,
         double longitude,
         double defaultZoom,
@@ -61,11 +72,15 @@ public sealed class CountryEntity : BaseEntity
         if (trimmedDialCode.Length > MaxDialCodeLength)
             throw new DomainRuleViolationException($"Country dial code must be at most {MaxDialCodeLength} characters.");
 
+        var currency = currencyCode?.Trim().ToUpperInvariant();
+        if (currency is not { Length: 3 } || !currency.All(char.IsAsciiLetterUpper))
+            throw new DomainRuleViolationException("Country currency code must be three letters (ISO 4217).");
+
         if (!GeoCoordinates.IsValidLatitude(latitude) || !GeoCoordinates.IsValidLongitude(longitude))
             throw new DomainRuleViolationException("Country centre coordinates are out of range.");
         if (!double.IsFinite(defaultZoom) || defaultZoom < 0 || defaultZoom > MaxZoom)
             throw new DomainRuleViolationException($"Country default zoom must be between 0 and {MaxZoom}.");
 
-        return new CountryEntity(code, trimmedName, trimmedDialCode, latitude, longitude, defaultZoom, isEnabled);
+        return new CountryEntity(code, trimmedName, trimmedDialCode, currency, latitude, longitude, defaultZoom, isEnabled);
     }
 }

@@ -5,6 +5,7 @@ using WorkHarbor.Locations.Application.Geocoding;
 using WorkHarbor.Locations.Application.Resolve;
 using WorkHarbor.Locations.Application.Search;
 using WorkHarbor.Locations.Application.Suggestions;
+using WorkHarbor.SharedKernel.AspNetCore;
 using WorkHarbor.SharedKernel.Languages;
 
 namespace WorkHarbor.Locations.Api;

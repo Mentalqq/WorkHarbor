@@ -223,6 +223,22 @@ public class PhoneSignInServiceTests
     }
 
     [Fact]
+    public async Task VerifyOtpAsync_KnownCredentialWithExternalPhoto_LeavesItUntouched()
+    {
+        GivenActiveChallenge();
+        var credential = PhoneCredential();
+        var oldest = AccountOf(credential, "Ann");
+        oldest.SetExternalPhotoUrl("https://example.com/a.jpg");
+        _credentials.FindByIdentityAsync(AuthProvider.Phone, Phone, Arg.Any<CancellationToken>()).Returns(credential);
+        _users.FindOldestByAuthCredentialAsync(credential.Id, Arg.Any<CancellationToken>()).Returns(oldest);
+
+        var result = await _sut.VerifyOtpAsync(Phone, Code, CancellationToken.None);
+
+        Assert.Equal("https://example.com/a.jpg", result.User.ExternalPhotoUrl);
+        await _users.DidNotReceive().FindOldestByAuthCredentialForUpdateAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task VerifyOtpAsync_KnownCredentialWhoseAccountsAreAllDeleted_GetsANewAccount()
     {
         GivenActiveChallenge();

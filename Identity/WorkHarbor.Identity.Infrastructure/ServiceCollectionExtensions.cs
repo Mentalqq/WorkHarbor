@@ -2,10 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using WorkHarbor.SharedKernel.Persistence;
 using WorkHarbor.Identity.Application;
 using WorkHarbor.Identity.Application.Auth;
 using WorkHarbor.Identity.Application.Otp;
 using WorkHarbor.Identity.Application.Users;
+using WorkHarbor.Identity.Contracts;
 using WorkHarbor.Identity.Infrastructure.Auth;
 using WorkHarbor.Identity.Infrastructure.Auth.LocalTest;
 using WorkHarbor.Identity.Infrastructure.Persistence;
@@ -26,8 +28,7 @@ public static class ServiceCollectionExtensions
             var connectionString = configuration.GetConnectionString(ConnectionStringName)
                 ?? throw new InvalidOperationException($"Missing connection string '{ConnectionStringName}'.");
 
-            options.UseSqlServer(connectionString, sql =>
-                sql.MigrationsAssembly(typeof(IdentityModuleDbContext).Assembly.FullName));
+            options.UseModuleNpgsql<IdentityModuleDbContext>(connectionString, IdentityModuleDbContext.Schema);
         });
 
         services.AddScoped<IUserRepository, UserRepository>();
@@ -35,6 +36,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRefreshSessionRepository, RefreshSessionRepository>();
         services.AddScoped<IOtpCodeRepository, OtpCodeRepository>();
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
+        services.AddScoped<IAccountLookup, AccountLookupService>();
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
 
         services.AddSingleton<RandomOtpCodeGenerator>();

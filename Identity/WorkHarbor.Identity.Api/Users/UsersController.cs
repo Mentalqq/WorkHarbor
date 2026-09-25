@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WorkHarbor.Identity.Application.Users;
+using WorkHarbor.SharedKernel.AspNetCore;
 
 namespace WorkHarbor.Identity.Api.Users;
 
@@ -69,6 +70,26 @@ public sealed class UsersController : ControllerBase
             request.IsAddressPrivate);
 
         var profile = await _profiles.SetLocationAsync(userId, location, cancellationToken);
+        return CurrentUserResponse.From(profile);
+    }
+
+    [HttpPut("me/photo")]
+    public async Task<ActionResult<CurrentUserResponse>> SetPhoto(SetPhotoRequest request, CancellationToken cancellationToken)
+    {
+        if (User.GetUserId() is not { } userId)
+            return Unauthorized();
+
+        var profile = await _profiles.SetPhotoAsync(userId, request.FileId, cancellationToken);
+        return CurrentUserResponse.From(profile);
+    }
+
+    [HttpDelete("me/photo")]
+    public async Task<ActionResult<CurrentUserResponse>> ClearPhoto(CancellationToken cancellationToken)
+    {
+        if (User.GetUserId() is not { } userId)
+            return Unauthorized();
+
+        var profile = await _profiles.ClearPhotoAsync(userId, cancellationToken);
         return CurrentUserResponse.From(profile);
     }
 

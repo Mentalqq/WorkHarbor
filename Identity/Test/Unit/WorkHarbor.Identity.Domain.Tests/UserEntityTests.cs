@@ -203,4 +203,62 @@ public class UserEntityTests
         Assert.NotNull(user.Location);
         Assert.Equal("Krakow", user.Location.City);
     }
+
+    [Fact]
+    public void SetExternalPhotoUrl_HttpsUrl_IsStoredTrimmed()
+    {
+        var user = NewUser();
+
+        user.SetExternalPhotoUrl(" https://lh3.example.com/a.jpg ");
+
+        Assert.Equal("https://lh3.example.com/a.jpg", user.ExternalPhotoUrl);
+    }
+
+    [Theory]
+    [InlineData("http://example.com/a.jpg")]
+    [InlineData("ftp://example.com/a.jpg")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("not a url")]
+    [InlineData("/relative/a.jpg")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public void SetExternalPhotoUrl_UnusableValue_DropsTheStoredUrlWithoutThrowing(string? url)
+    {
+        var user = NewUser();
+        user.SetExternalPhotoUrl("https://example.com/old.jpg");
+
+        user.SetExternalPhotoUrl(url);
+
+        Assert.Null(user.ExternalPhotoUrl);
+    }
+
+    [Fact]
+    public void SetExternalPhotoUrl_OverTheLimit_IsDropped()
+    {
+        var user = NewUser();
+        var tooLong = "https://example.com/" + new string('a', UserEntity.MaxExternalPhotoUrlLength);
+
+        user.SetExternalPhotoUrl(tooLong);
+
+        Assert.Null(user.ExternalPhotoUrl);
+    }
+
+    [Fact]
+    public void SetPhoto_ThenClearPhoto_SetsAndRemovesTheFileId()
+    {
+        var user = NewUser();
+        var fileId = Guid.CreateVersion7();
+
+        user.SetPhoto(fileId);
+        Assert.Equal(fileId, user.PhotoFileId);
+
+        user.ClearPhoto();
+        Assert.Null(user.PhotoFileId);
+    }
+
+    [Fact]
+    public void SetPhoto_EmptyFileId_Throws()
+    {
+        Assert.Throws<DomainRuleViolationException>(() => NewUser().SetPhoto(Guid.Empty));
+    }
 }

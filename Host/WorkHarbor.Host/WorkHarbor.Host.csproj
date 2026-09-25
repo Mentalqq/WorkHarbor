@@ -9,12 +9,21 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
     <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel.AspNetCore\WorkHarbor.SharedKernel.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\Files\WorkHarbor.Files.Api\WorkHarbor.Files.Api.csproj" />
+    <ProjectReference Include="..\..\Files\WorkHarbor.Files.Application\WorkHarbor.Files.Application.csproj" />
+    <ProjectReference Include="..\..\Files\WorkHarbor.Files.Infrastructure\WorkHarbor.Files.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Identity\WorkHarbor.Identity.Api\WorkHarbor.Identity.Api.csproj" />
     <ProjectReference Include="..\..\Identity\WorkHarbor.Identity.Application\WorkHarbor.Identity.Application.csproj" />
     <ProjectReference Include="..\..\Identity\WorkHarbor.Identity.Infrastructure\WorkHarbor.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Api\WorkHarbor.Locations.Api.csproj" />
     <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Application\WorkHarbor.Locations.Application.csproj" />
     <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Infrastructure\WorkHarbor.Locations.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Notifications\WorkHarbor.Notifications.Api\WorkHarbor.Notifications.Api.csproj" />
+    <ProjectReference Include="..\..\Notifications\WorkHarbor.Notifications.Application\WorkHarbor.Notifications.Application.csproj" />
+    <ProjectReference Include="..\..\Notifications\WorkHarbor.Notifications.Infrastructure\WorkHarbor.Notifications.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Specialists\WorkHarbor.Specialists.Api\WorkHarbor.Specialists.Api.csproj" />
+    <ProjectReference Include="..\..\Specialists\WorkHarbor.Specialists.Application\WorkHarbor.Specialists.Application.csproj" />
+    <ProjectReference Include="..\..\Specialists\WorkHarbor.Specialists.Infrastructure\WorkHarbor.Specialists.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

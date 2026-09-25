@@ -24,15 +24,16 @@ public sealed class ExternalSignInService
 
         var identity = await _validator.ValidateAsync(provider, idToken, cancellationToken);
         var candidate = AuthCredentialEntity.CreateFromExternal(provider, identity.Subject, identity.Email);
+        var photo = new ExternalPhotoRefresh(identity.PictureUrl);
 
         try
         {
-            return await _signIn.CompleteAsync(candidate, identity.FullName, cancellationToken);
+            return await _signIn.CompleteAsync(candidate, identity.FullName, photo, cancellationToken);
         }
         catch (DuplicateAuthCredentialException)
         {
             // Two first sign-ins raced; the loser adopts the winner's credential instead of failing a valid sign-in.
-            return await _signIn.CompleteAsync(candidate, identity.FullName, cancellationToken);
+            return await _signIn.CompleteAsync(candidate, identity.FullName, photo, cancellationToken);
         }
     }
 }

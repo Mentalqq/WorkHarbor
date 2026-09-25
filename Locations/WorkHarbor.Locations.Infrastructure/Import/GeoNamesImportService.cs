@@ -57,7 +57,7 @@ public sealed class GeoNamesImportService
         var countries = GeoNamesCountries.All.ToDictionary(
             source => source.IsoCode,
             source => CountryEntity.Create(
-                source.IsoCode, source.Name, source.DialCode, source.Latitude, source.Longitude, source.DefaultZoom, isEnabled: true));
+                source.IsoCode, source.Name, source.DialCode, source.CurrencyCode, source.Latitude, source.Longitude, source.DefaultZoom, isEnabled: true));
 
         _db.Countries.AddRange(countries.Values);
         await _db.SaveChangesAsync(cancellationToken);
