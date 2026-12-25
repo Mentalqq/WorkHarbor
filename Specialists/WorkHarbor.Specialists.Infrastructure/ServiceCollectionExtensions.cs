@@ -7,11 +7,14 @@ using WorkHarbor.Specialists.Application.Availability;
 using WorkHarbor.Specialists.Application.Catalog;
 using WorkHarbor.Specialists.Application.Payments;
 using WorkHarbor.Specialists.Application.Photos;
+using WorkHarbor.Specialists.Application.Saved;
+using WorkHarbor.Specialists.Application.Search;
 using WorkHarbor.Specialists.Application.Services;
 using WorkHarbor.Specialists.Application.Trades;
 using WorkHarbor.Specialists.Infrastructure.Seed;
 using WorkHarbor.Specialists.Application.Profiles;
 using WorkHarbor.Specialists.Infrastructure.Persistence;
+using WorkHarbor.Specialists.Infrastructure.Persistence.Queries;
 using WorkHarbor.Specialists.Infrastructure.Persistence.Repositories;
 
 namespace WorkHarbor.Specialists.Infrastructure;
@@ -34,6 +37,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISpecialistServiceRepository, SpecialistServiceRepository>();
         services.AddScoped<IAvailabilityRepository, AvailabilityRepository>();
         services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
+        services.AddScoped<ISavedSpecialistRepository, SavedSpecialistRepository>();
+        services.AddScoped<ISpecialistSearchQuery, SpecialistSearchQuery>();
         services.AddScoped<ISpecialistsUnitOfWork, SpecialistsUnitOfWork>();
 
         // Hosted services start in registration order: migration first, then the seed that needs the schema.

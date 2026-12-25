@@ -26,5 +26,7 @@ public sealed class SpecialistProfileEntityConfiguration : IEntityTypeConfigurat
             .IsUnique()
             .HasFilter(SoftDeleteFilter.Sql)
             .HasDatabaseName(UniqueUserIndexName);
+
+        builder.HasIndex(p => new { p.CityId, p.Status }).HasDatabaseName("ix_specialist_profiles_city_id_status");
     }
 }

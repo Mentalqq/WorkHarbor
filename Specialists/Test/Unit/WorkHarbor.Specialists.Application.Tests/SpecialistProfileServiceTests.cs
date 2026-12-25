@@ -9,6 +9,7 @@ using WorkHarbor.Specialists.Application.Trades;
 using WorkHarbor.Specialists.Domain.Entities;
 using WorkHarbor.Specialists.Domain.Enums;
 using WorkHarbor.SharedKernel.Exceptions;
+using WorkHarbor.SharedKernel.Time;
 
 namespace WorkHarbor.Specialists.Application.Tests;
 
@@ -39,7 +40,7 @@ public class SpecialistProfileServiceTests
         _services.ListByProfileAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns([]);
         var reader = new SpecialistProfileReader(
             _profiles, new ProfileContentsLoader(_photos, _trades, _services, _windows, _methods), _accounts, _locations);
-        _sut = new SpecialistProfileService(_profiles, _unitOfWork, _accounts, _locations, reader);
+        _sut = new SpecialistProfileService(_profiles, _unitOfWork, _accounts, _locations, reader, Substitute.For<IClock>());
     }
 
     [Fact]
@@ -208,7 +209,7 @@ public class SpecialistProfileServiceTests
     public async Task PublishAsync_HiddenLiveProfile_StaysLiveAndHidden()
     {
         var entity = GivenProfileWith(bio: true, accountPhoto: true, service: true, paymentMethod: true);
-        entity.Publish();
+        entity.Publish(DateTime.UnixEpoch);
         entity.SetHidden(true);
 
         var profile = await _sut.PublishAsync(_userId, CancellationToken.None);

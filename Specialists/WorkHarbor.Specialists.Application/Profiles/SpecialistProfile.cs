@@ -39,11 +39,7 @@ public sealed record SpecialistProfile(
             contents.Photos.Select(photo => new ProfilePhoto(photo.FileId, photo.Position)).ToList(),
             contents.TradeIds,
             contents.Services,
-            contents.Windows
-                .OrderBy(window => ((int)window.DayOfWeek + 6) % 7)
-                .ThenBy(window => window.StartTime)
-                .Select(window => new ProfileAvailabilityWindow(window.DayOfWeek, window.StartTime, window.EndTime))
-                .ToList(),
+            ProfileAvailabilityWindow.InWeekOrder(contents.Windows),
             contents.PaymentMethods,
             new ProfileSteps(
                 Name: fullName is not null,

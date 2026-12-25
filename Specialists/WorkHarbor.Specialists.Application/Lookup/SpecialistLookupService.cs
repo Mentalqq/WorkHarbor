@@ -6,7 +6,6 @@ using WorkHarbor.Specialists.Application.Services;
 using WorkHarbor.Specialists.Contracts;
 using WorkHarbor.Specialists.Domain.Availability;
 using WorkHarbor.Specialists.Domain.Entities;
-using WorkHarbor.Specialists.Domain.Enums;
 
 namespace WorkHarbor.Specialists.Application.Lookup;
 
@@ -80,7 +79,7 @@ public sealed class SpecialistLookupService : ISpecialistLookup
         return new SpecialistLookupResult(
             profile.Id,
             profile.UserId,
-            IsBookable: profile is { Status: SpecialistStatus.Live, IsHidden: false },
+            IsBookable: profile.IsListed,
             profile.TimeZoneId,
             city.CurrencyCode);
     }
