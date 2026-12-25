@@ -60,8 +60,12 @@ export default function MapDom({ initialView, flyTo, language, styleUrl, onMoveE
   const initialViewRef = useRef(initialView);
   const styleUrlRef = useRef(styleUrl);
   const lastFlyNonceRef = useRef<number | null>(null);
-  languageRef.current = language;
-  onMoveEndRef.current = onMoveEnd;
+
+  // Declared first so the effects below read the current values.
+  useEffect(() => {
+    languageRef.current = language;
+    onMoveEndRef.current = onMoveEnd;
+  });
 
   useEffect(() => {
     const container = containerRef.current;

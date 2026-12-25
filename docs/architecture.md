@@ -48,5 +48,6 @@ Api  →  Application  →  Domain  ←  Infrastructure
 `Common/Test/Unit/WorkHarbor.Architecture.Tests` fails when:
 
 - a module references another module except through its `.Contracts` project (all five modules);
-- a layer depends on an outer layer (Identity only for now);
-- a project references MediatR, AutoMapper or FluentAssertions.
+- a layer depends on an outer layer, or an inner layer uses EF Core or ASP.NET Core (all five modules);
+- a project references MediatR, AutoMapper or FluentAssertions;
+- a new module is missing from the list these tests check.

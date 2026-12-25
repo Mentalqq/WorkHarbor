@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
+import { asciiDigits } from "../lib/digits";
 import { radius, size, space, typography, useStyles, type Theme } from "../lib/theme";
 
 type Props = {
@@ -33,7 +34,7 @@ export function OtpInput({ value, onChange, length, editable, hasError, accessib
       {/* Hidden overlay input: one real field keeps paste and SMS autofill working across all boxes. */}
       <TextInput
         value={value}
-        onChangeText={(text) => onChange(text.replace(/\D/g, "").slice(0, length))}
+        onChangeText={(text) => onChange(asciiDigits(text).slice(0, length))}
         editable={editable}
         autoFocus
         caretHidden

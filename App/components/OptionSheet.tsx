@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "../lib/language";
 import { radius, size, space, typography, useStyles, type Theme } from "../lib/theme";
@@ -20,9 +20,11 @@ export function OptionSheet({ visible, title, options, selected, onSelect, onClo
   const { theme, styles } = useStyles(createStyles);
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
     setQuery("");
-  }, [visible]);
+  }
 
   const filtered = options.filter((option) => option.label.toLowerCase().includes(query.toLowerCase()));
 

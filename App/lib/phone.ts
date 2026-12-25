@@ -1,7 +1,9 @@
+import { asciiDigits } from "./digits";
+
 const E164 = /^\+[1-9]\d{1,14}$/;
 
 export function nationalDigits(input: string): string {
-  return input.replace(/\D/g, "").replace(/^0+/, "");
+  return asciiDigits(input).replace(/^0+/, "");
 }
 
 export function composePhone(dial: string, input: string): string | null {

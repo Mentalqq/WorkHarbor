@@ -25,7 +25,7 @@ flowchart LR
    React Native and testing. The reviewer agent has no editing tools, so it reports problems instead of quietly fixing
    them.
 4. **Automatic checks.** Architecture tests enforce module boundaries, nullable warnings are errors, and CI runs the
-   build, the tests and the app typecheck.
+   build, the backend and app tests, the app linter and the typecheck.
 
 ## Decisions a prompt alone would not have made
 

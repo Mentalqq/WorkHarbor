@@ -8,4 +8,6 @@ Expo (React Native + TypeScript) app, run in Expo Go.
    Optionally set `EXPO_PUBLIC_MAP_STYLE_URL` to a MapLibre style URL (default: OpenFreeMap liberty).
 3. `npx expo start`, scan the QR code with Expo Go.
 
+Checks: `npm run lint`, `npm run typecheck`, `npm test`.
+
 Dev sign-in: phone OTP code is always `123456`; Google/Apple buttons create a fresh mock account on every tap.

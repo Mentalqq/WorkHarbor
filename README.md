@@ -42,7 +42,7 @@ More: [architecture](docs/architecture.md) and [decisions with their costs](docs
 |---|---|
 | API | .NET 10, ASP.NET Core, EF Core, PostgreSQL 17, FluentValidation, Serilog |
 | App | React Native, Expo 57, TypeScript, MapLibre |
-| Tests | xUnit, NSubstitute, NetArchTest |
+| Tests | xUnit, NSubstitute, NetArchTest, Jest, React Native Testing Library |
 
 ## Run it
 
@@ -62,7 +62,7 @@ To run the mobile app, manage test data or add a migration, see [RUNNING.md](RUN
 
 ```
 dotnet test WorkHarbor.slnx
-cd App && npm ci && npm run typecheck
+cd App && npm ci && npm run lint && npm run typecheck && npm test
 ```
 
-There are 631 unit and architecture tests. The app has a typecheck but no tests yet.
+There are 731 backend tests (unit and architecture) and 88 app tests. CI runs all of them, plus the linter and typecheck.
