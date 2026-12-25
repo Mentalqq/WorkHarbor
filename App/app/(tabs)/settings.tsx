@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text } from "react-native";
+import { ConfirmSheet } from "../../components/ConfirmSheet";
 import { ErrorBanner } from "../../components/ErrorBanner";
 import { LanguageSheet } from "../../components/LanguageSheet";
 import { NavRow } from "../../components/NavRow";
@@ -14,6 +15,7 @@ import { api, type Role } from "../../lib/api";
 import { errorMessage } from "../../lib/errors";
 import { languages } from "../../lib/i18n";
 import { useTranslation } from "../../lib/language";
+import { hideThenBecomeClient, isListedInSearch } from "../../lib/role-switch";
 import { useSession } from "../../lib/session";
 import { typography, useStyles, type Theme } from "../../lib/theme";
 
@@ -24,12 +26,23 @@ export default function SettingsTab() {
   const [choosingLanguage, setChoosingLanguage] = useState(false);
   const role = useAction();
   const leaving = useAction();
+  const [confirmingHide, setConfirmingHide] = useState(false);
 
   if (!user) return null;
 
   function changeRole(next: Role) {
     if (next === user?.role) return;
-    void role.run(async () => updateUser(await api.updateRole(next)));
+    void role.run(async () => {
+      if (next === "client" && (await isListedInSearch())) setConfirmingHide(true);
+      else updateUser(await api.updateRole(next));
+    });
+  }
+
+  function hideAndSwitch() {
+    void role.run(async () => {
+      updateUser(await hideThenBecomeClient());
+      setConfirmingHide(false);
+    });
   }
 
   return (
@@ -38,7 +51,7 @@ export default function SettingsTab() {
 
       <Text style={styles.section}>{t("settings.role")}</Text>
       <RoleCards value={user.role} onChange={changeRole} />
-      <ErrorBanner message={errorMessage(role.error, t)} />
+      {confirmingHide ? null : <ErrorBanner message={errorMessage(role.error, t)} />}
 
       <NavRow
         icon="globe"
@@ -57,6 +70,18 @@ export default function SettingsTab() {
 
       <SecondaryButton label={t("settings.signOut")} onPress={() => void leaving.run(signOut)} loading={leaving.busy} />
       <LanguageSheet visible={choosingLanguage} onClose={() => setChoosingLanguage(false)} />
+      {confirmingHide ? (
+        <ConfirmSheet
+          title={t("role.hide.title")}
+          message={t("role.hide.message")}
+          keepLabel={t("role.hide.keep")}
+          confirmLabel={t("role.hide.confirm")}
+          busy={role.busy}
+          error={errorMessage(role.error, t)}
+          onKeep={() => setConfirmingHide(false)}
+          onConfirm={hideAndSwitch}
+        />
+      ) : null}
     </TabScreen>
   );
 }

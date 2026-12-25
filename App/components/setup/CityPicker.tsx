@@ -7,7 +7,7 @@ import { NavRow } from "../NavRow";
 import { OptionSheet } from "../OptionSheet";
 import { PrimaryButton } from "../PrimaryButton";
 
-type Props = { countryCode: string; busy: boolean; onChoose: (cityId: string) => void };
+type Props = { countryCode: string; busy: boolean; onChoose: (city: NamedPlace) => void };
 
 export function CityPicker({ countryCode, busy, onChoose }: Props) {
   const { t } = useTranslation();
@@ -63,7 +63,7 @@ export function CityPicker({ countryCode, busy, onChoose }: Props) {
       <PrimaryButton
         label={t("common.continue")}
         onPress={() => {
-          if (city) onChoose(city.id);
+          if (city) onChoose(city);
         }}
         disabled={!city}
         loading={busy}

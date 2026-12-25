@@ -39,7 +39,7 @@ function createStyles(theme: Theme) {
       paddingHorizontal: space[16],
     },
     boxError: { borderColor: color.error },
-    value: { ...typography.inputCompact, flex: 1, minWidth: 0, color: color.muted },
+    value: { ...typography.inputCompact, flexShrink: 1, minWidth: 0, color: color.muted },
     error: { ...typography.footnote, color: color.error },
   });
 }

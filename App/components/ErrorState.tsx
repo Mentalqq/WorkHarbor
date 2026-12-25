@@ -5,13 +5,15 @@ import { space, useStyles, type Theme } from "../lib/theme";
 import { ErrorBanner } from "./ErrorBanner";
 import { SecondaryButton } from "./SecondaryButton";
 
-export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+type Props = { error: unknown; onRetry: () => void; message?: string };
+
+export function ErrorState({ error, onRetry, message }: Props) {
   const { t } = useTranslation();
   const { styles } = useStyles(createStyles);
 
   return (
     <View style={styles.container}>
-      <ErrorBanner message={errorMessage(error, t)} />
+      <ErrorBanner message={message ?? errorMessage(error, t)} />
       <SecondaryButton label={t("common.retry")} onPress={onRetry} />
     </View>
   );

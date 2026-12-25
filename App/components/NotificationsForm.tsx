@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useAction } from "../hooks/use-action";
 import { useResource } from "../hooks/use-resource";
 import { errorMessage } from "../lib/errors";
@@ -7,6 +7,7 @@ import { useTranslation } from "../lib/language";
 import { notificationsApi, type CategoryPreference, type NotificationCategory } from "../lib/notifications-api";
 import { useSession } from "../lib/session";
 import { radius, space, typography, useStyles, type Theme } from "../lib/theme";
+import { AppSwitch } from "./AppSwitch";
 import { ErrorBanner } from "./ErrorBanner";
 import { ErrorState } from "./ErrorState";
 import { Heading } from "./Heading";
@@ -32,7 +33,7 @@ const channels = ["push", "sound"] as const;
 
 export function NotificationsForm({ step, submitLabel, onBack, onSaved }: Props) {
   const { t } = useTranslation();
-  const { theme, styles } = useStyles(createStyles);
+  const { styles } = useStyles(createStyles);
   const { user } = useSession();
   const { state, retry } = useResource(notificationsApi.get);
   const [changes, setChanges] = useState<Partial<Record<NotificationCategory, CategoryPreference>>>({});
@@ -74,7 +75,7 @@ export function NotificationsForm({ step, submitLabel, onBack, onSaved }: Props)
             {channels.map((channel) => (
               <View key={channel} style={styles.channel}>
                 <Text style={styles.label}>{t(`notifications.${channel}`)}</Text>
-                <Switch
+                <AppSwitch
                   accessibilityLabel={t(`notifications.${channel}For`, { category: name })}
                   value={preference[channel]}
                   onValueChange={(value) =>
@@ -83,8 +84,6 @@ export function NotificationsForm({ step, submitLabel, onBack, onSaved }: Props)
                       [preference.category]: { ...preference, [channel]: value },
                     }))
                   }
-                  trackColor={{ true: theme.color.accent, false: theme.color.tintBorder }}
-                  thumbColor={theme.color.knob}
                 />
               </View>
             ))}

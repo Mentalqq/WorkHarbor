@@ -1,10 +1,12 @@
 // Unreviewed machine translation (Arabic).
 import { appAr } from "./ar-app";
+import { findAr } from "./ar-find";
 import { setupAr } from "./ar-setup";
 import type { Translations } from "./en";
 
 export const ar: Translations = {
   ...appAr,
+  ...findAr,
   ...setupAr,
   "language.title": "اللغة",
   "language.footnote": "تم اختيارها حسب إعدادات هاتفك. يمكنك تغييرها في أي وقت من الإعدادات.",

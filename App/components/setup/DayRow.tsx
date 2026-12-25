@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { AppSwitch } from "../AppSwitch";
 import { formatTime, type DayHours, type HoursProblem } from "../../lib/hours";
 import { useTranslation } from "../../lib/language";
 import { radius, size, space, typography, useStyles, type Theme } from "../../lib/theme";
@@ -12,7 +13,7 @@ type Props = {
 
 export function DayRow({ day, problem, onToggle, onEdit }: Props) {
   const { t } = useTranslation();
-  const { theme, styles } = useStyles(createStyles);
+  const { styles } = useStyles(createStyles);
   const name = t(`day.${day.day}`);
   // Isolated so the range keeps start-to-end order inside right-to-left text.
   const range = `\u2066${formatTime(day.start)} - ${formatTime(day.end)}${day.night ? " +1" : ""}\u2069`;
@@ -20,12 +21,10 @@ export function DayRow({ day, problem, onToggle, onEdit }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.row}>
-        <Switch
+        <AppSwitch
           accessibilityLabel={name}
           value={day.enabled}
           onValueChange={onToggle}
-          trackColor={{ true: theme.color.accent, false: theme.color.tintBorder }}
-          thumbColor={theme.color.knob}
         />
         <View style={styles.name}>
           <Text style={styles.title}>{name}</Text>

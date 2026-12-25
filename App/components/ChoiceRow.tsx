@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ContentText } from "./ContentText";
 import { radius, size, space, typography, useStyles, type Theme } from "../lib/theme";
 import { Icon } from "./Icon";
 
@@ -16,7 +17,7 @@ export function ChoiceRow({ label, checked, onPress, disabled = false }: Props) 
       style={[styles.row, checked && styles.rowChecked]}
     >
       <View style={styles.texts}>
-        <Text style={[styles.label, disabled && styles.labelDisabled]}>{label}</Text>
+        <ContentText style={[styles.label, disabled && styles.labelDisabled]}>{label}</ContentText>
       </View>
       <View style={[styles.box, checked && styles.boxChecked]}>
         {checked ? <Icon name="check" size={13} color={theme.color.onAccent} strokeWidth={3} /> : null}

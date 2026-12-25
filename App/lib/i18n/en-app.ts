@@ -8,8 +8,6 @@ export const appEn = {
   "tabs.messages": "Messages",
   "tabs.settings": "Settings",
 
-  "empty.search.title": "Search is coming",
-  "empty.search.message": "You'll find specialists here soon.",
   "empty.bookings.title": "No bookings yet",
   "empty.bookings.message": "Your bookings will appear here.",
   "empty.messages.title": "No messages yet",

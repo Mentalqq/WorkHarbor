@@ -15,6 +15,7 @@ export function ProfilePhotoField({ fileId, externalUrl, busy, onPick }: Props) 
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
+      {fileId || externalUrl ? null : <Text style={styles.required}>{t("setup.about.photoRequired")}</Text>}
       <View style={styles.row}>
         {fileId ? (
           <RemotePhoto key={fileId} fileId={fileId} label={label} style={styles.avatar} />
@@ -40,6 +41,7 @@ function createStyles(theme: Theme) {
   return StyleSheet.create({
     field: { gap: space[8] },
     label: { ...typography.label, color: color.muted },
+    required: { ...typography.footnote, color: color.accentText },
     row: { flexDirection: "row", alignItems: "center", gap: space[14] },
     avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: color.surface },
     placeholder: { alignItems: "center", justifyContent: "center" },

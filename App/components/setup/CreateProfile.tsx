@@ -26,7 +26,7 @@ export function CreateProfile() {
     >
       <Heading title={t("setup.city.title")}>{t("setup.city.subtitle")}</Heading>
       {countryCode ? (
-        <CityPicker countryCode={countryCode} busy={busy} onChoose={chooseCity} />
+        <CityPicker countryCode={countryCode} busy={busy} onChoose={(city) => chooseCity(city.id)} />
       ) : (
         <ErrorBanner message={t("setup.city.noCountry")} />
       )}

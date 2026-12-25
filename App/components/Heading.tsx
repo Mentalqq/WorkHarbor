@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { ContentText } from "./ContentText";
 import { space, typography, useStyles, type Theme } from "../lib/theme";
 
 type Props = { title: string; children?: ReactNode };
@@ -8,10 +9,10 @@ export function Heading({ title, children }: Props) {
   const { styles } = useStyles(createStyles);
   return (
     <View style={styles.container}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <ContentText accessibilityRole="header" style={styles.title}>
         {title}
-      </Text>
-      {children ? <Text style={styles.subtitle}>{children}</Text> : null}
+      </ContentText>
+      {children ? <ContentText style={styles.subtitle}>{children}</ContentText> : null}
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { useTranslation } from "../lib/language";
 import { radius, size, space, typography, useStyles, type Theme } from "../lib/theme";
 
 type Props = Pick<
@@ -14,6 +15,7 @@ type Props = Pick<
 export function TextField({ label, value, error, tall = false, ...inputProps }: Props) {
   const { theme, styles } = useStyles(createStyles);
   const [focused, setFocused] = useState(false);
+  const { isRtl } = useTranslation();
   const filled = Boolean(value);
 
   return (
@@ -31,7 +33,7 @@ export function TextField({ label, value, error, tall = false, ...inputProps }: 
           tall && styles.inputTall,
           filled && styles.inputFilled,
           focused && styles.inputFocused,
-          inputProps.multiline && styles.inputMultiline,
+          inputProps.multiline ? styles.inputMultiline : isRtl && styles.inputRtl,
           Boolean(error) && styles.inputError,
         ]}
       />
@@ -58,6 +60,7 @@ function createStyles(theme: Theme) {
     inputTall: { ...typography.input, height: size.controlTall },
     inputFilled: { ...typography.input, backgroundColor: color.tint, color: color.tintText },
     inputFocused: { borderColor: color.accent },
+    inputRtl: { textAlign: "right" },
     inputError: { borderColor: color.error },
     inputMultiline: { height: size.textArea, paddingVertical: space[12], textAlignVertical: "top" },
     error: { ...typography.footnote, color: color.error },

@@ -2,8 +2,8 @@ import { applyToDays, fromWindows, hoursProblems, toWindows, workingWeek, type D
 import type { AvailabilityWindow, Weekday } from "../lib/specialist-api";
 
 const windows: AvailabilityWindow[] = [
-  { dayOfWeek: "monday", start: "09:00:00", end: "17:30:00" },
-  { dayOfWeek: "sunday", start: "22:00:00", end: "06:00:00" },
+  { dayOfWeek: "monday", start: "09:00", end: "17:30" },
+  { dayOfWeek: "sunday", start: "22:00", end: "06:00" },
 ];
 
 function week(...changes: (Partial<DayHours> & { day: Weekday })[]): DayHours[] {

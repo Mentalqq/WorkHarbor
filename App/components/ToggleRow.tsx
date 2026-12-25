@@ -1,5 +1,6 @@
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { radius, space, typography, useStyles, type Theme } from "../lib/theme";
+import { AppSwitch } from "./AppSwitch";
 import { Icon, type IconName } from "./Icon";
 
 type Props = {
@@ -21,13 +22,11 @@ export function ToggleRow({ icon, title, subtitle, value, onValueChange, disable
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
-      <Switch
+      <AppSwitch
         accessibilityLabel={title}
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ true: theme.color.accent, false: theme.color.tintBorder }}
-        thumbColor={theme.color.knob}
       />
     </View>
   );

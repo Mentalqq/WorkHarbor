@@ -35,15 +35,19 @@ export function SettingsSpecialist() {
   return (
     <>
       {profile.status === "draft" ? finish : null}
-      <ToggleRow
-        icon="globe"
-        title={t("settings.visible")}
-        subtitle={t("settings.visibleHint")}
-        value={!profile.isHidden}
-        disabled={busy}
-        onValueChange={(visible) => void run(async () => setProfile(await specialistApi.setVisibility(!visible)))}
-      />
-      <ErrorBanner message={errorMessage(error, t)} />
+      {profile.status === "live" ? (
+        <>
+          <ToggleRow
+            icon="globe"
+            title={t("settings.visible")}
+            subtitle={t("settings.visibleHint")}
+            value={!profile.isHidden}
+            disabled={busy}
+            onValueChange={(visible) => void run(async () => setProfile(await specialistApi.setVisibility(!visible)))}
+          />
+          <ErrorBanner message={errorMessage(error, t)} />
+        </>
+      ) : null}
       {links.map((link) => (
         <NavRow
           key={link.step}

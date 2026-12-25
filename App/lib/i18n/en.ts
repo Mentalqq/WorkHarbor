@@ -1,8 +1,10 @@
 import { appEn } from "./en-app";
+import { findEn } from "./en-find";
 import { setupEn } from "./en-setup";
 
 export const en = {
   ...appEn,
+  ...findEn,
   ...setupEn,
   "language.title": "Language",
   "language.footnote": "Set from your phone. You can change it anytime in Settings.",

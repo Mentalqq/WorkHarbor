@@ -17,6 +17,7 @@ export const setupAr: Record<keyof typeof setupEn, string> = {
   "setup.about.bioPlaceholder": "خبرتك وأكثر ما تتقنه",
   "setup.about.bioLength": "اكتب من {min} إلى {max} حرف.",
   "setup.about.photo": "صورة الملف الشخصي",
+  "setup.about.photoRequired": "مطلوبة قبل نشر ملفك",
   "setup.about.addPhoto": "إضافة صورة",
   "setup.about.changePhoto": "تغيير الصورة",
   "setup.about.workPhotos": "صور أعمالك (حتى {max})",

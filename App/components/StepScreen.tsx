@@ -1,5 +1,5 @@
-import { useMemo, type ReactNode } from "react";
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
+import { useMemo, type ReactElement, type ReactNode } from "react";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type RefreshControlProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { space, useTheme, type Theme } from "../lib/theme";
 import { StepHeader } from "./StepHeader";
@@ -9,9 +9,10 @@ type Props = {
   onBack: () => void;
   children: ReactNode;
   footer: ReactNode;
+  refreshControl?: ReactElement<RefreshControlProps>;
 };
 
-export function StepScreen({ step, onBack, children, footer }: Props) {
+export function StepScreen({ step, onBack, children, footer, refreshControl }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme, insets.bottom), [theme, insets.bottom]);
@@ -20,7 +21,11 @@ export function StepScreen({ step, onBack, children, footer }: Props) {
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       <StepHeader step={step} onBack={onBack} />
 
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        refreshControl={refreshControl}
+      >
         {children}
         <View style={styles.spacer} />
         {footer}

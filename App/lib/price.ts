@@ -9,3 +9,8 @@ export function parsePrice(input: string): number | null {
   const price = Number(normalized);
   return price > 0 && price <= MAX_PRICE ? price : null;
 }
+
+// What an input starts with: "850", "850.50".
+export function priceInput(price: number): string {
+  return Number.isInteger(price) ? String(price) : price.toFixed(2);
+}

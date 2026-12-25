@@ -22,9 +22,10 @@ export type Palette = {
   disabledText: string;
   cardIconBg: string;
   selectedIconBg: string;
-  selectedSubtext: string;
+  selectedBg: string;
   badgeBg: string;
   knob: string;
+  knobOff: string;
   error: string;
   scrim: string;
   floating: string;
@@ -52,9 +53,10 @@ const light: Palette = {
   disabledText: "#393a40",
   cardIconBg: "#ffffff",
   selectedIconBg: "rgba(255,255,255,0.2)",
-  selectedSubtext: "rgba(255,255,255,0.8)",
+  selectedBg: "#4449c6",
   badgeBg: "#ffffff",
   knob: "#ffffff",
+  knobOff: "#ffffff",
   error: "#c92f33",
   scrim: "rgba(0,0,0,0.4)",
   floating: "#ffffff",
@@ -82,9 +84,10 @@ const dark: Palette = {
   disabledText: "#bcbdc4",
   cardIconBg: "#0a0b10",
   selectedIconBg: "rgba(21,18,15,0.18)",
-  selectedSubtext: "rgba(21,18,15,0.65)",
+  selectedBg: "#454ead",
   badgeBg: "#ffffff",
   knob: "#1e1f27",
+  knobOff: "#9d9ea5",
   error: "#f97770",
   scrim: "rgba(0,0,0,0.6)",
   floating: "#1e1f27",
@@ -127,6 +130,9 @@ export const size = {
   timeList: 200,
   timeOption: 40,
   emptyIcon: 40,
+  dot: 10,
+  dayCell: 64,
+  tabBar: 64,
 } as const;
 
 export const fonts = {
@@ -162,6 +168,7 @@ export const typography = {
   body: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
   bodyBold: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 21 },
   label: { fontFamily: fonts.bold, fontSize: 12.5 },
+  tabLabel: { fontFamily: fonts.bold, fontSize: 10, lineHeight: 16 },
   input: { fontFamily: fonts.semibold, fontSize: 15 },
   inputCompact: { fontFamily: fonts.medium, fontSize: 14.5 },
   dial: { fontFamily: fonts.bold, fontSize: 14.5 },

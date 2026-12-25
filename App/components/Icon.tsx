@@ -29,22 +29,23 @@ const paths = {
   card: ["M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z", "M3 10h18"],
   plus: ["M12 5v14", "M5 12h14"],
   close: ["M6 6l12 12", "M18 6L6 18"],
+  heart: ["M12 20s-8-4.9-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6.1-8 11-8 11z"],
 } as const;
 
 export type IconName = keyof typeof paths;
 
 const mirroredInRtl: readonly IconName[] = ["back", "chevronRight"];
 
-type Props = { name: IconName; size: number; color: string; strokeWidth?: number };
+type Props = { name: IconName; size: number; color: string; strokeWidth?: number; filled?: boolean };
 
-export function Icon({ name, size, color, strokeWidth = 1.75 }: Props) {
+export function Icon({ name, size, color, strokeWidth = 1.75, filled = false }: Props) {
   const { isRtl } = useTranslation();
   const mirrored = isRtl && mirroredInRtl.includes(name);
 
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={mirrored ? styles.mirrored : undefined}>
       {paths[name].map((d) => (
-        <Path key={d} d={d} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        <Path key={d} d={d} fill={filled ? color : "none"} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
       ))}
     </Svg>
   );

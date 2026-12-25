@@ -16,7 +16,7 @@ export function SecondaryButton({ label, onPress, loading = false, disabled = fa
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       {loading ? <ActivityIndicator color={theme.color.accentText} /> : null}
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, disabled && styles.labelDisabled]}>{label}</Text>
     </Pressable>
   );
 }
@@ -37,5 +37,6 @@ function createStyles(theme: Theme) {
     },
     pressed: { backgroundColor: color.surface },
     label: { ...typography.button, color: color.accentText },
+    labelDisabled: { color: color.placeholder },
   });
 }

@@ -14,6 +14,7 @@ export const setupEn = {
   "setup.about.bioPlaceholder": "Your experience and what you do best",
   "setup.about.bioLength": "Write {min} to {max} characters.",
   "setup.about.photo": "Profile photo",
+  "setup.about.photoRequired": "Needed before you go live",
   "setup.about.addPhoto": "Add photo",
   "setup.about.changePhoto": "Change photo",
   "setup.about.workPhotos": "Work photos (up to {max})",

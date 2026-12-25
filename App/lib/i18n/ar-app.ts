@@ -11,8 +11,6 @@ export const appAr: Record<keyof typeof appEn, string> = {
   "tabs.messages": "الرسائل",
   "tabs.settings": "الإعدادات",
 
-  "empty.search.title": "البحث قادم",
-  "empty.search.message": "ستجد المتخصصين هنا قريبًا.",
   "empty.bookings.title": "لا توجد حجوزات بعد",
   "empty.bookings.message": "ستظهر حجوزاتك هنا.",
   "empty.messages.title": "لا توجد رسائل بعد",

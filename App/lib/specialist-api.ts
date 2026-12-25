@@ -3,7 +3,7 @@ import { authorized } from "./api";
 export type Weekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
 export type PaymentMethod = "cash" | "directtransfer" | "inapp";
 
-// Times are the specialist's local wall-clock "HH:mm:ss"; an end earlier than the start is a night shift.
+// Times are the specialist's local wall-clock "HH:mm"; an end earlier than the start is a night shift.
 export type AvailabilityWindow = { dayOfWeek: Weekday; start: string; end: string };
 
 export type ProfileSteps = {

@@ -41,6 +41,6 @@ it("saves a night shift, keeping the choice when saving fails", async () => {
   expect(screen.getByText(/22:00 - 06:00 \+1/)).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByRole("button", { name: "Continue" }));
-  expect(save).toHaveBeenLastCalledWith([{ dayOfWeek: "monday", start: "22:00:00", end: "06:00:00" }]);
+  expect(save).toHaveBeenLastCalledWith([{ dayOfWeek: "monday", start: "22:00", end: "06:00" }]);
   expect(router.push).toHaveBeenCalledWith("/setup/notifications");
 });

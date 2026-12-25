@@ -43,7 +43,7 @@ export function fromWindows(windows: readonly AvailabilityWindow[]): DayHours[] 
 export function toWindows(days: readonly DayHours[]): AvailabilityWindow[] {
   return days
     .filter((day) => day.enabled)
-    .map((day) => ({ dayOfWeek: day.day, start: `${formatTime(day.start)}:00`, end: `${formatTime(day.end)}:00` }));
+    .map((day) => ({ dayOfWeek: day.day, start: formatTime(day.start), end: formatTime(day.end) }));
 }
 
 // `days` is in `weekdays` order, so the last day's night shift runs into the first.

@@ -62,7 +62,8 @@ function createStyles(theme: Theme) {
       borderRadius: radius.card,
       backgroundColor: color.surface,
     },
-    cardSelected: { backgroundColor: color.accent },
+    // The light accent is too pale for white text (3.7:1).
+    cardSelected: { backgroundColor: color.selectedBg },
     tile: {
       width: size.iconTile,
       height: size.iconTile,
@@ -76,7 +77,7 @@ function createStyles(theme: Theme) {
     title: { ...typography.cardTitle, color: color.ink },
     titleSelected: { color: color.onAccent },
     subtitle: { ...typography.cardSubtitle, color: color.muted },
-    subtitleSelected: { color: color.selectedSubtext },
+    subtitleSelected: { color: color.onAccent },
     badge: {
       position: "absolute",
       top: space[14],
