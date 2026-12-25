@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
 
             options.UseModuleNpgsql<IdentityModuleDbContext>(connectionString, IdentityModuleDbContext.Schema);
         });
+        services.AddHealthChecks().AddDbContextCheck<IdentityModuleDbContext>();
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IAuthCredentialRepository, AuthCredentialRepository>();

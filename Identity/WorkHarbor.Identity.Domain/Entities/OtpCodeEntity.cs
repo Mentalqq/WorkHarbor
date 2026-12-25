@@ -14,7 +14,7 @@ public sealed class OtpCodeEntity : BaseEntity
 
     public string Phone { get; private set; }
 
-    public string Code { get; private set; }
+    public string CodeHash { get; private set; }
 
     public DateTime ExpiresAt { get; private set; }
 
@@ -23,27 +23,26 @@ public sealed class OtpCodeEntity : BaseEntity
     // Set both when a code is redeemed and when a newer request supersedes it.
     public DateTime? ConsumedAt { get; private set; }
 
-    private OtpCodeEntity(string phone, string code, DateTime expiresAt)
+    private OtpCodeEntity(string phone, string codeHash, DateTime expiresAt)
     {
         Phone = phone;
-        Code = code;
+        CodeHash = codeHash;
         ExpiresAt = expiresAt;
     }
 
-    public static OtpCodeEntity Issue(string phone, string code, DateTime issuedAt)
+    public static OtpCodeEntity Issue(string phone, string codeHash, DateTime issuedAt)
     {
         if (!PhoneNumberFormat.IsValid(phone))
             throw new DomainRuleViolationException("Phone must be in E.164 format.");
 
-        if (string.IsNullOrEmpty(code))
-            throw new DomainRuleViolationException("Code is required.");
+        if (string.IsNullOrEmpty(codeHash))
+            throw new DomainRuleViolationException("Code hash is required.");
 
-        return new OtpCodeEntity(phone, code, issuedAt + Lifetime);
+        return new OtpCodeEntity(phone, codeHash, issuedAt + Lifetime);
     }
 
-    // Plaintext codes, but still a timing-safe comparison - free, avoids a side channel on the guess.
-    public bool Matches(string code) =>
-        CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(code), Encoding.ASCII.GetBytes(Code));
+    public bool Matches(string codeHash) =>
+        CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(codeHash), Encoding.ASCII.GetBytes(CodeHash));
 
     public bool IsUsable(DateTime now) =>
         ConsumedAt is null && now < ExpiresAt && Attempts < MaxFailedAttempts;

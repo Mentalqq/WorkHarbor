@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
 
             options.UseModuleNpgsql<FilesModuleDbContext>(connectionString, FilesModuleDbContext.Schema);
         });
+        services.AddHealthChecks().AddDbContextCheck<FilesModuleDbContext>();
 
         services.AddScoped<IPublicPhotoRepository, PublicPhotoRepository>();
         services.AddScoped<IFilesUnitOfWork, FilesUnitOfWork>();

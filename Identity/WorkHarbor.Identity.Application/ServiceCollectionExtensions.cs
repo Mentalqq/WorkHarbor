@@ -25,6 +25,14 @@ public static class ServiceCollectionExtensions
         // Resolved value, so consumers stay free of the Options package.
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<JwtOptions>>().Value);
 
+        services.AddOptions<OtpOptions>()
+            .Bind(configuration.GetSection(OtpOptions.SectionName))
+            .Validate(o => !string.IsNullOrWhiteSpace(o.HashKey), "Otp:HashKey is required.")
+            .Validate(o => string.IsNullOrEmpty(o.HashKey) || Encoding.UTF8.GetByteCount(o.HashKey) >= 32,
+                "Otp:HashKey must be at least 32 bytes (256 bits) for HMAC-SHA256.")
+            .ValidateOnStart();
+        services.AddSingleton(sp => sp.GetRequiredService<IOptions<OtpOptions>>().Value);
+
         services.AddOptions<SessionOptions>()
             .Bind(configuration.GetSection(SessionOptions.SectionName))
             .Validate(o => o.RefreshTokenDays > 0, "Session:RefreshTokenDays must be positive.")
@@ -37,6 +45,8 @@ public static class ServiceCollectionExtensions
             .Bind(configuration.GetSection(RateLimitingOptions.SectionName))
             .Validate(o => o.OtpRequestPerIpLimit > 0, "RateLimiting:OtpRequestPerIpLimit must be positive.")
             .Validate(o => o.OtpVerifyPerIpLimit > 0, "RateLimiting:OtpVerifyPerIpLimit must be positive.")
+            .Validate(o => o.ExternalSignInPerIpLimit > 0, "RateLimiting:ExternalSignInPerIpLimit must be positive.")
+            .Validate(o => o.RefreshPerIpLimit > 0, "RateLimiting:RefreshPerIpLimit must be positive.")
             .Validate(o => o.IpWindowMinutes > 0, "RateLimiting:IpWindowMinutes must be positive.")
             .Validate(o => o.OtpRequestPerPhoneIntervalSeconds >= 0,
                 "RateLimiting:OtpRequestPerPhoneIntervalSeconds must not be negative.")
@@ -46,6 +56,7 @@ public static class ServiceCollectionExtensions
             .ValidateOnStart();
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<RateLimitingOptions>>().Value);
 
+        services.AddScoped<OtpCodeHasher>();
         services.AddScoped<SessionIssuer>();
         services.AddScoped<SessionRevoker>();
         services.AddScoped<LiveSessionGuard>();

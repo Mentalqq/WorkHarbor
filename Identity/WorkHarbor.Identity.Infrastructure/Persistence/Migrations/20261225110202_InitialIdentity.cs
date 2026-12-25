@@ -41,7 +41,7 @@ namespace WorkHarbor.Identity.Infrastructure.Persistence.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     phone = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
-                    code = table.Column<string>(type: "character varying(6)", maxLength: 6, nullable: false),
+                    code_hash = table.Column<string>(type: "character(64)", fixedLength: true, maxLength: 64, nullable: false),
                     expires_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     attempts = table.Column<int>(type: "integer", nullable: false),
                     consumed_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),

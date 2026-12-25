@@ -22,6 +22,7 @@ public class PhoneSignInServiceTests
     private readonly IPhoneOtpSender _sender = Substitute.For<IPhoneOtpSender>();
     private readonly IClock _clock = Substitute.For<IClock>();
     private readonly RateLimitingOptions _limits = new();
+    private readonly OtpCodeHasher _hasher = new(new OtpOptions { HashKey = "test-only-otp-hash-key-0123456789-abcdef" });
     private readonly PhoneSignInService _sut;
 
     public PhoneSignInServiceTests()
@@ -35,7 +36,7 @@ public class PhoneSignInServiceTests
 
         var issuer = new SessionIssuer(_sessions, _accessTokens, new SessionOptions(), _clock);
         var signIn = new SignInCompletionService(_credentials, _users, issuer, _unitOfWork);
-        _sut = new PhoneSignInService(_challenges, _unitOfWork, _codes, _sender, signIn, _limits, _clock);
+        _sut = new PhoneSignInService(_challenges, _unitOfWork, _codes, _hasher, _sender, signIn, _limits, _clock);
     }
 
     // Overrides the default [] only for calls asking for the per-hour maxCount, so it never leaks into the send-block check below.
@@ -49,7 +50,7 @@ public class PhoneSignInServiceTests
 
     private OtpCodeEntity GivenActiveChallenge()
     {
-        var challenge = OtpCodeEntity.Issue(Phone, Code, Now);
+        var challenge = OtpCodeEntity.Issue(Phone, _hasher.Hash(Phone, Code), Now);
         _challenges.FindLatestUnconsumedForPhoneAsync(Phone, Arg.Any<CancellationToken>()).Returns(challenge);
         return challenge;
     }
@@ -63,8 +64,7 @@ public class PhoneSignInServiceTests
         await _sut.RequestOtpAsync(Phone, CancellationToken.None);
 
         Assert.NotNull(stored);
-        Assert.True(stored.Matches(Code));
-        Assert.Equal(Code, stored.Code);
+        Assert.True(stored.Matches(_hasher.Hash(Phone, Code)));
         Received.InOrder(() =>
         {
             _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>());
@@ -73,9 +73,25 @@ public class PhoneSignInServiceTests
     }
 
     [Fact]
+    public async Task RequestOtpAsync_StoredChallenge_NeverHoldsThePlaintextCode()
+    {
+        OtpCodeEntity? stored = null;
+        _challenges.When(c => c.Add(Arg.Any<OtpCodeEntity>())).Do(call => stored = call.Arg<OtpCodeEntity>());
+
+        await _sut.RequestOtpAsync(Phone, CancellationToken.None);
+
+        Assert.NotNull(stored);
+        var storedTexts = typeof(OtpCodeEntity).GetProperties()
+            .Where(property => property.PropertyType == typeof(string))
+            .Select(property => property.GetValue(stored) as string);
+        Assert.DoesNotContain(Code, storedTexts);
+        Assert.Equal(_hasher.Hash(Phone, Code), stored.CodeHash);
+    }
+
+    [Fact]
     public async Task RequestOtpAsync_PriorUnconsumedChallenge_InvalidatesIt()
     {
-        var previous = OtpCodeEntity.Issue(Phone, "111111", Now.AddMinutes(-1));
+        var previous = OtpCodeEntity.Issue(Phone, _hasher.Hash(Phone, "111111"), Now.AddMinutes(-1));
         _challenges.FindUnconsumedForPhoneAsync(Phone, Arg.Any<CancellationToken>()).Returns([previous]);
 
         await _sut.RequestOtpAsync(Phone, CancellationToken.None);

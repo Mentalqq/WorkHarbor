@@ -7,37 +7,37 @@ public class OtpCodeEntityTests
 {
     private static readonly DateTime Now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
     private const string Phone = "+380501234567";
-    private const string Code = "123456";
+    private const string CodeHash = "8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92";
 
-    private static OtpCodeEntity NewCode() => OtpCodeEntity.Issue(Phone, Code, Now);
+    private static OtpCodeEntity NewCode() => OtpCodeEntity.Issue(Phone, CodeHash, Now);
 
     [Fact]
-    public void Issue_ValidInput_ExpiresFiveMinutesLaterAndStoresTheCode()
+    public void Issue_ValidInput_ExpiresFiveMinutesLaterAndStoresTheHash()
     {
         var code = NewCode();
 
         Assert.Equal(Now.AddMinutes(5), code.ExpiresAt);
         Assert.Equal(0, code.Attempts);
         Assert.Null(code.ConsumedAt);
-        Assert.Equal(Code, code.Code);
+        Assert.Equal(CodeHash, code.CodeHash);
     }
 
     [Fact]
     public void Issue_InvalidPhone_Throws()
     {
-        Assert.Throws<DomainRuleViolationException>(() => OtpCodeEntity.Issue("12345", Code, Now));
+        Assert.Throws<DomainRuleViolationException>(() => OtpCodeEntity.Issue("12345", CodeHash, Now));
     }
 
     [Fact]
-    public void Matches_RightCode_IsTrue()
+    public void Matches_SameHash_IsTrue()
     {
-        Assert.True(NewCode().Matches(Code));
+        Assert.True(NewCode().Matches(CodeHash));
     }
 
     [Fact]
-    public void Matches_WrongCode_IsFalse()
+    public void Matches_OtherHash_IsFalse()
     {
-        Assert.False(NewCode().Matches("654321"));
+        Assert.False(NewCode().Matches(new string('0', 64)));
     }
 
     [Fact]

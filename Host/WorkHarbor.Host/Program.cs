@@ -50,7 +50,7 @@ try
         .AddIdentityApi(builder.Configuration)
         .AddLocationsApplication(builder.Configuration)
         .AddLocationsInfrastructure(builder.Configuration, builder.Environment)
-        .AddLocationsApi()
+        .AddLocationsApi(builder.Configuration)
         .AddSpecialistsApplication()
         .AddSpecialistsInfrastructure(builder.Configuration, builder.Environment)
         .AddSpecialistsApi()
@@ -88,19 +88,27 @@ try
 
     var app = builder.Build();
 
+    app.UseTrustedProxyHeaders();
+
     // Logs method/path/status only, never bodies, tokens or cookies.
     app.UseSerilogRequestLogging();
 
-    // Order is the contract: errors outermost, OpenAPI before auth, CORS before the rate limiter so a 429 carries CORS headers,
+    // Order is the contract: proxy headers first (above), errors outermost, OpenAPI before auth, CORS before the rate limiter so a 429 carries CORS headers,
     // the rate limiter before authentication so a flood is refused before any token work.
     app.UseExceptionHandler();
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHsts();
+        app.UseHttpsRedirection();
+    }
+
     app.UseSharedOpenApi();
     app.UseCors(CorsPolicy);
     app.UseRateLimiter();
     app.UseAuthentication();
     app.UseAuthorization();
 
-    app.MapGet("/health", () => Results.Ok("Healthy")).AllowAnonymous().WithName("Health");
+    app.MapSharedHealthChecks();
     app.MapControllers();
 
     app.Run();

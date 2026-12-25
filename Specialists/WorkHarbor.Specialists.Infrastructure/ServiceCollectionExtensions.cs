@@ -33,6 +33,7 @@ public static class ServiceCollectionExtensions
 
             options.UseModuleNpgsql<SpecialistsModuleDbContext>(connectionString, SpecialistsModuleDbContext.Schema);
         });
+        services.AddHealthChecks().AddDbContextCheck<SpecialistsModuleDbContext>();
 
         services.AddScoped<ISpecialistProfileRepository, SpecialistProfileRepository>();
         services.AddScoped<ISpecialistPhotoRepository, SpecialistPhotoRepository>();

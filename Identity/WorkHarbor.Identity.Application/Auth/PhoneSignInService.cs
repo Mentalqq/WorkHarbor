@@ -11,6 +11,7 @@ public sealed class PhoneSignInService
     private readonly IOtpCodeRepository _challenges;
     private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly IOtpCodeGenerator _codes;
+    private readonly OtpCodeHasher _hasher;
     private readonly IPhoneOtpSender _sender;
     private readonly SignInCompletionService _signIn;
     private readonly RateLimitingOptions _limits;
@@ -20,6 +21,7 @@ public sealed class PhoneSignInService
         IOtpCodeRepository challenges,
         IIdentityUnitOfWork unitOfWork,
         IOtpCodeGenerator codes,
+        OtpCodeHasher hasher,
         IPhoneOtpSender sender,
         SignInCompletionService signIn,
         RateLimitingOptions limits,
@@ -28,6 +30,7 @@ public sealed class PhoneSignInService
         _challenges = challenges;
         _unitOfWork = unitOfWork;
         _codes = codes;
+        _hasher = hasher;
         _sender = sender;
         _signIn = signIn;
         _limits = limits;
@@ -40,7 +43,7 @@ public sealed class PhoneSignInService
         await EnsureWithinPerPhoneLimitsAsync(phone, now, cancellationToken);
 
         var code = _codes.Generate();
-        var challenge = OtpCodeEntity.Issue(phone, code, now);
+        var challenge = OtpCodeEntity.Issue(phone, _hasher.Hash(phone, code), now);
 
         foreach (var superseded in await _challenges.FindUnconsumedForPhoneAsync(phone, cancellationToken))
             superseded.Invalidate(now);
@@ -60,7 +63,7 @@ public sealed class PhoneSignInService
         if (challenge is null || !challenge.IsUsable(now))
             throw new InvalidOtpException();
 
-        if (!challenge.Matches(code))
+        if (!challenge.Matches(_hasher.Hash(phone, code)))
         {
             challenge.RegisterFailedAttempt();
             await _unitOfWork.SaveChangesAsync(cancellationToken);

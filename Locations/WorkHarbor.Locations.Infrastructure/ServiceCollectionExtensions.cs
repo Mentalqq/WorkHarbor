@@ -36,6 +36,7 @@ public static class ServiceCollectionExtensions
 
             options.UseModuleNpgsql<LocationsModuleDbContext>(connectionString, LocationsModuleDbContext.Schema);
         });
+        services.AddHealthChecks().AddDbContextCheck<LocationsModuleDbContext>();
 
         services.AddScoped<IRegionRepository, RegionRepository>();
         services.AddScoped<ICityRepository, CityRepository>();
@@ -56,6 +57,7 @@ public static class ServiceCollectionExtensions
             .Validate(o => Uri.TryCreate(o.BaseUrl, UriKind.Absolute, out _), "Locations:Geocoding:BaseUrl must be an absolute URL.")
             .Validate(o => !string.IsNullOrWhiteSpace(o.UserAgent), "Locations:Geocoding:UserAgent is required.")
             .Validate(o => o.MinIntervalMs >= 0, "Locations:Geocoding:MinIntervalMs must not be negative.")
+            .Validate(o => o.MaxQueueLength > 0, "Locations:Geocoding:MaxQueueLength must be positive.")
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<GeocodingThrottle>();

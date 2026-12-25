@@ -10,4 +10,6 @@ public sealed class GeocodingOptions
     public required string UserAgent { get; set; }
 
     public int MinIntervalMs { get; set; } = 1100;
+
+    public int MaxQueueLength { get; set; } = 8;
 }

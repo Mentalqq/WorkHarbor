@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using WorkHarbor.Locations.Application.Countries;
 using WorkHarbor.Locations.Application.Geocoding;
 using WorkHarbor.Locations.Application.Resolve;
@@ -64,6 +65,7 @@ public sealed class LocationsController : ControllerBase
     }
 
     [HttpGet("reverse")]
+    [EnableRateLimiting(LocationsRateLimitPolicies.Geocoding)]
     public async Task<ActionResult<ReverseResponse>> Reverse(
         [FromQuery] ReverseQuery query, CancellationToken cancellationToken)
     {
@@ -78,6 +80,7 @@ public sealed class LocationsController : ControllerBase
     }
 
     [HttpGet("search")]
+    [EnableRateLimiting(LocationsRateLimitPolicies.Geocoding)]
     public async Task<ActionResult<List<AddressMatchResponse>>> SearchAddress(
         [FromQuery] AddressSearchQuery query, CancellationToken cancellationToken)
     {

@@ -9,6 +9,11 @@ public sealed class RateLimitingOptions
 
     public int OtpVerifyPerIpLimit { get; set; } = 20;
 
+    public int ExternalSignInPerIpLimit { get; set; } = 30;
+
+    // High on purpose: mobile carriers put many users behind one IP.
+    public int RefreshPerIpLimit { get; set; } = 300;
+
     public int IpWindowMinutes { get; set; } = 10;
 
     public int OtpRequestPerPhoneIntervalSeconds { get; set; } = 30;

@@ -49,6 +49,7 @@ public sealed class AuthController : ControllerBase
 
     [HttpPost("external")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.ExternalSignIn)]
     public async Task<ActionResult<SessionResponse>> ExternalSignIn(
         ExternalSignInRequest request, CancellationToken cancellationToken)
     {
@@ -61,6 +62,7 @@ public sealed class AuthController : ControllerBase
 
     [HttpPost("refresh")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Refresh)]
     public async Task<ActionResult<SessionResponse>> Refresh(RefreshRequest request, CancellationToken cancellationToken)
     {
         var session = await _refreshSession.RefreshAsync(request.RefreshToken, cancellationToken);

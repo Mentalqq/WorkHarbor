@@ -26,6 +26,7 @@ public static class ServiceCollectionExtensions
 
             options.UseModuleNpgsql<NotificationsModuleDbContext>(connectionString, NotificationsModuleDbContext.Schema);
         });
+        services.AddHealthChecks().AddDbContextCheck<NotificationsModuleDbContext>();
 
         services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
         services.AddScoped<INotificationsUnitOfWork, NotificationsUnitOfWork>();

@@ -2,15 +2,13 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using WorkHarbor.Identity.Application.Otp;
+using WorkHarbor.SharedKernel.AspNetCore;
 
 namespace WorkHarbor.Identity.Api;
 
 // A configure class, not an AddRateLimiter lambda: the limits come from injected config resolved after the host's configuration is final.
 internal sealed class ConfigureRateLimitPolicies : IConfigureOptions<RateLimiterOptions>
 {
-    // RemoteIpAddress is null for some transports (e.g. the in-memory test server); those callers share one bucket.
-    private const string UnknownAddressPartition = "unknown";
-
     private readonly RateLimitingOptions _limits;
 
     public ConfigureRateLimitPolicies(IOptions<RateLimitingOptions> limits) => _limits = limits.Value;
@@ -19,15 +17,10 @@ internal sealed class ConfigureRateLimitPolicies : IConfigureOptions<RateLimiter
     {
         options.AddPolicy(RateLimitPolicies.OtpRequest, context => PerIp(context, _limits.OtpRequestPerIpLimit));
         options.AddPolicy(RateLimitPolicies.OtpVerify, context => PerIp(context, _limits.OtpVerifyPerIpLimit));
+        options.AddPolicy(RateLimitPolicies.ExternalSignIn, context => PerIp(context, _limits.ExternalSignInPerIpLimit));
+        options.AddPolicy(RateLimitPolicies.Refresh, context => PerIp(context, _limits.RefreshPerIpLimit));
     }
 
     private RateLimitPartition<string> PerIp(HttpContext context, int permitLimit) =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? UnknownAddressPartition,
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = permitLimit,
-                Window = TimeSpan.FromMinutes(_limits.IpWindowMinutes),
-                QueueLimit = 0,
-            });
+        PerIpRateLimitPartition.FixedWindow(context, permitLimit, TimeSpan.FromMinutes(_limits.IpWindowMinutes));
 }
