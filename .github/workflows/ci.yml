@@ -21,9 +21,55 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', 'global.json', 'dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
       - run: dotnet restore WorkHarbor.slnx
       - run: dotnet build WorkHarbor.slnx --no-restore --configuration Release -warnaserror
-      - run: dotnet test WorkHarbor.slnx --no-build --configuration Release
+      - run: >-
+          dotnet test WorkHarbor.slnx --no-build --configuration Release
+          --collect:"XPlat Code Coverage" --results-directory coverage
+      - run: dotnet tool restore
+      - name: Coverage summary
+        run: |
+          dotnet reportgenerator "-reports:coverage/**/coverage.cobertura.xml" -targetdir:coverage/report \
+            -reporttypes:MarkdownSummaryGithub "-filefilters:-*Migrations*;-*.g.cs;-*.generated.cs" \
+            "-classfilters:-Microsoft.AspNetCore.OpenApi.Generated*;-System.*"
+          cat coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: Dev_postgres_Passw0rd
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', 'global.json', 'dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - run: dotnet build Host/WorkHarbor.Host --configuration Release
+      - run: node Scripts/api-check/run.mjs
+      - run: docker build --file Host/WorkHarbor.Host/Dockerfile .
 
   app:
     runs-on: ubuntu-latest
@@ -41,4 +87,4 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:coverage

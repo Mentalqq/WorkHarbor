@@ -1,0 +1,9 @@
+.git
+.github
+App
+docs
+**/bin
+**/obj
+**/TestResults
+**/.env*
+**/appsettings.Development.json
