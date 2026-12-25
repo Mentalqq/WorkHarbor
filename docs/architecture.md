@@ -30,7 +30,7 @@ flowchart TB
 | Module | Owns |
 |---|---|
 | Identity | Phone, Google and Apple sign-in, accounts, sessions, profile, address |
-| Specialists | Profile, trades, services and prices, weekly availability, payment methods, publishing |
+| Specialists | Profile, trades, services and prices, weekly availability, payment methods, publishing, search, saved specialists |
 | Locations | Countries, regions, cities, address lookup |
 | Files | Photo upload, re-encoding, thumbnails, serving |
 | Notifications | Notification preferences (sending is not built) |

@@ -1,7 +1,7 @@
 # WorkHarbor
 
-A marketplace app where people find local tradespeople, such as plumbers, electricians and cleaners. Specialists publish a
-profile with services, prices and working hours.
+A marketplace app where people find local tradespeople, such as plumbers, electricians and cleaners, book a time and chat
+about the job. Specialists publish a profile with services, prices and working hours.
 
 The project has a .NET 10 API and a React Native app, and it is built with AI agents under written rules:
 [how that works](docs/ai-workflow.md).
@@ -20,9 +20,12 @@ In development, not released.
 |---|---|---|
 | Sign-in by phone code, Google or Apple (mocked in Development) | Done | Done |
 | Role, map-based address, English and Arabic | Done | Done |
-| Specialist setup: trades, services, prices, hours, photos, publishing | Done | Not started |
-| Notification preferences | Done | Not started |
-| Search, booking, chat, payments | Not started | Not started |
+| Specialist setup: trades, services, prices, hours, photos, publishing | Done | Done |
+| Search with filters, public profiles, saved specialists | Done | Done |
+| Booking: free times, requests, accepting, job statuses | Done | Done |
+| Chat for each booking | Done | Done |
+| Notification preferences (sending is not built) | Done | Done |
+| Payments, reviews, push notifications | Not started | Not started |
 
 ## Worth a look
 
@@ -30,6 +33,8 @@ In development, not released.
   [Architecture tests](Common/Test/Unit/WorkHarbor.Architecture.Tests) fail if that is broken.
 - **Sessions can be revoked.** Refresh tokens are stored as hashes and rotated on every use. Replaying an old one ends the
   whole session family.
+- **A slot cannot be booked twice.** PostgreSQL itself rejects overlapping bookings, so parallel requests are safe.
+- **Chat messages are not lost or doubled.** They are numbered in order, and a retry returns the message already stored.
 - **Working hours survive clock changes.** They are stored as local time with a time zone, including night shifts.
 - **Abuse is limited.** Sign-in, refresh and address search are rate-limited, and SMS codes are stored only as keyed hashes.
 - **Uploads are not trusted.** Photos are checked by signature, limited by size and pixel count, then re-encoded.
@@ -65,4 +70,4 @@ dotnet test WorkHarbor.slnx
 cd App && npm ci && npm run lint && npm run typecheck && npm test
 ```
 
-There are 731 backend tests (unit and architecture) and 88 app tests. CI runs all of them, plus the linter and typecheck.
+There are 991 backend tests (unit and architecture) and 174 app tests. CI runs all of them, plus the linter and typecheck.

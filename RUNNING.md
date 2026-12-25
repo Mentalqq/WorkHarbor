@@ -38,7 +38,7 @@ To stop it: close the terminal, or find and kill the process listening on port 5
 
 In Development, the host applies any pending EF Core migration automatically on startup and creates each module's database if it doesn't exist yet (`workharbor_identity`, `workharbor_locations`, `workharbor_specialists`, `workharbor_files`, `workharbor_notifications`, `workharbor_bookings`, `workharbor_messages`), with one schema and one `__ef_migrations_history` table per module. If the model and the latest migration don't match, startup fails on purpose with a message telling you to add a migration — that's a safety check, not a bug.
 
-Each module has a single `Initial<Module>` migration that is regenerated in place while the product is pre-launch, so a database created from an earlier version must be dropped before the next run:
+A normal pull needs nothing more. While the product is pre-launch an `Initial<Module>` migration may still be regenerated (see `regenerate` below); after that, a database created from the earlier version must be dropped before the next run:
 
 ```
 docker exec workharbor-postgres psql -U postgres -c "DROP DATABASE workharbor_identity" -c "DROP DATABASE workharbor_locations" -c "DROP DATABASE workharbor_specialists" -c "DROP DATABASE workharbor_files" -c "DROP DATABASE workharbor_notifications" -c "DROP DATABASE workharbor_bookings" -c "DROP DATABASE workharbor_messages"
@@ -59,7 +59,7 @@ On the first start the host downloads region and city data for Egypt and Ukraine
 | `apply` | Loads `Scripts/Data/<module>.sql` into the existing database (safe to re-run) | `.\Scripts\dev-db.ps1 apply -Modules specialists` |
 | `export` | Dumps the module's current rows to `Scripts/Data/<module>.sql` (skips `otp_codes` and `refresh_sessions`) | `.\Scripts\dev-db.ps1 export` |
 
-- Model changed: `regenerate`, then `reset`.
+- Model changed: add a migration (see "Adding a migration"), or `regenerate` and then `reset` to start clean. `regenerate` replaces all of the module's migrations with one.
 - Bookings: `regenerate` drops the hand-written overlap constraint. Add `migrationBuilder.Sql(BookingOverlapConstraint.CreateSql);` at the end of `Up` in the new `InitialBookings`; a test fails until you do.
 - Add test data by creating it through the app or with SQL, then `export`.
 - `Data/locations.sql` freezes the city list (the GeoNames import is skipped once countries exist). To re-import from GeoNames, delete `Scripts/Data/locations.sql` and run `reset -Modules locations`, or run `export` again after changing the data.

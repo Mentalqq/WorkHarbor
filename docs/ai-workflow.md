@@ -37,4 +37,6 @@ flowchart LR
 
 ## Limits of this approach
 
-- AI code can look right and still be wrong, so diffs are reviewed and endpoints are called for real.
+- AI code can look right and still be wrong, so diffs are reviewed and endpoints are called for real. Example: the app sent
+  working hours as `09:00:00` where the API accepts `09:00`. All app tests passed, because they used a mocked API; opening
+  the screen against the real one showed the error.

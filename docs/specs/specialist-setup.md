@@ -1,8 +1,8 @@
 # Specialist setup: the planning spec
 
 > This is a planning spec kept as it was used to brief the AI agents, not user documentation. The owner decided
-> each item before anything was built. Commercial terms and links to private notes were removed. S1–S8 are built;
-> S9 (the app screens) is not. Bookings and holds in T5 are design only.
+> each item before anything was built. Commercial terms and links to private notes were removed. S1–S9 are built.
+> Bookings and holds in T5 were built later, from [find, book and chat](find-book-chat.md).
 
 ## Decided
 
