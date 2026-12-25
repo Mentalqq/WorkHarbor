@@ -136,6 +136,57 @@ namespace WorkHarbor.Specialists.Infrastructure.Persistence.Migrations
                     b.ToTable("catalog_services", "specialists");
                 });
 
+            modelBuilder.Entity("WorkHarbor.Specialists.Domain.Entities.SavedSpecialistEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid>("SpecialistProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("specialist_profile_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_saved_specialists");
+
+                    b.HasIndex("SpecialistProfileId")
+                        .HasDatabaseName("ix_saved_specialists_specialist_profile_id");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_saved_specialists_user_id_created_at")
+                        .HasFilter("deleted_at IS NULL");
+
+                    b.HasIndex("UserId", "SpecialistProfileId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_saved_specialists_user_id_specialist_profile_id")
+                        .HasFilter("deleted_at IS NULL");
+
+                    b.ToTable("saved_specialists", "specialists");
+                });
+
             modelBuilder.Entity("WorkHarbor.Specialists.Domain.Entities.SpecialistPaymentMethodEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -256,6 +307,10 @@ namespace WorkHarbor.Specialists.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_hidden");
 
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status");
@@ -287,6 +342,9 @@ namespace WorkHarbor.Specialists.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_specialist_profiles_user_id")
                         .HasFilter("deleted_at IS NULL");
+
+                    b.HasIndex("CityId", "Status")
+                        .HasDatabaseName("ix_specialist_profiles_city_id_status");
 
                     b.ToTable("specialist_profiles", "specialists");
                 });
@@ -464,6 +522,16 @@ namespace WorkHarbor.Specialists.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_catalog_services_trades_trade_id");
+                });
+
+            modelBuilder.Entity("WorkHarbor.Specialists.Domain.Entities.SavedSpecialistEntity", b =>
+                {
+                    b.HasOne("WorkHarbor.Specialists.Domain.Entities.SpecialistProfileEntity", null)
+                        .WithMany()
+                        .HasForeignKey("SpecialistProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_saved_specialists_specialist_profiles_specialist_profile_id");
                 });
 
             modelBuilder.Entity("WorkHarbor.Specialists.Domain.Entities.SpecialistPaymentMethodEntity", b =>

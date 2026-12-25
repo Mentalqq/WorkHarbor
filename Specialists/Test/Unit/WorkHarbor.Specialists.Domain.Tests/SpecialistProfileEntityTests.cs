@@ -120,7 +120,7 @@ public class SpecialistProfileEntityTests
     {
         var profile = SpecialistProfileEntity.Create(UserId, CityId, "Europe/Kyiv");
 
-        profile.Publish();
+        profile.Publish(DateTime.UnixEpoch);
 
         Assert.Equal(SpecialistStatus.Live, profile.Status);
     }
@@ -129,10 +129,10 @@ public class SpecialistProfileEntityTests
     public void Publish_AlreadyLiveHiddenProfile_StaysLiveAndHidden()
     {
         var profile = SpecialistProfileEntity.Create(UserId, CityId, "Europe/Kyiv");
-        profile.Publish();
+        profile.Publish(DateTime.UnixEpoch);
         profile.SetHidden(true);
 
-        profile.Publish();
+        profile.Publish(DateTime.UnixEpoch);
 
         Assert.Equal(SpecialistStatus.Live, profile.Status);
         Assert.True(profile.IsHidden);
@@ -145,5 +145,31 @@ public class SpecialistProfileEntityTests
 
         Assert.Throws<DomainRuleViolationException>(
             () => profile.SetBio(new string('x', SpecialistProfileEntity.MaxBioLength + 1)));
+    }
+
+    [Fact]
+    public void Publish_SecondTime_KeepsTheFirstPublishTime()
+    {
+        var profile = SpecialistProfileEntity.Create(UserId, CityId, "Europe/Kyiv");
+        var first = new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+
+        profile.Publish(first);
+        profile.Publish(first.AddDays(3));
+
+        Assert.Equal(first, profile.PublishedAt);
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    public void IsListed_OnlyWhenLiveAndVisible(bool isLive, bool isHidden, bool expected)
+    {
+        var profile = SpecialistProfileEntity.Create(UserId, CityId, "Europe/Kyiv");
+        if (isLive)
+            profile.Publish(DateTime.UnixEpoch);
+        profile.SetHidden(isHidden);
+
+        Assert.Equal(expected, profile.IsListed);
     }
 }

@@ -37,7 +37,7 @@ public class SpecialistLookupServiceTests
     public async Task FindAsync_ExistingProfile_IsBookableOnlyWhenLiveAndVisible(bool isLive, bool isHidden, bool expected)
     {
         if (isLive)
-            _profile.Publish();
+            _profile.Publish(DateTime.UnixEpoch);
         _profile.SetHidden(isHidden);
 
         var result = await _sut.FindAsync(_profile.Id, CancellationToken.None);

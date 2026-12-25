@@ -22,6 +22,11 @@ public sealed class SpecialistProfileEntity : BaseEntity
 
     public string? Bio { get; private set; }
 
+    // First publish only; search orders by it.
+    public DateTime? PublishedAt { get; private set; }
+
+    public bool IsListed => Status == SpecialistStatus.Live && !IsHidden;
+
     private SpecialistProfileEntity(Guid userId, Guid cityId, string timeZoneId, SpecialistStatus status, bool isHidden)
     {
         UserId = userId;
@@ -60,7 +65,11 @@ public sealed class SpecialistProfileEntity : BaseEntity
 
     public void SetHidden(bool isHidden) => IsHidden = isHidden;
 
-    public void Publish() => Status = SpecialistStatus.Live;
+    public void Publish(DateTime publishedAt)
+    {
+        Status = SpecialistStatus.Live;
+        PublishedAt ??= publishedAt;
+    }
 
     private static string ValidateCity(Guid cityId, string? timeZoneId)
     {

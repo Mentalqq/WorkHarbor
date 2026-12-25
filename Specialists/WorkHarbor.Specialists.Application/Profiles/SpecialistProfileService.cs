@@ -1,5 +1,6 @@
 using WorkHarbor.Identity.Contracts;
 using WorkHarbor.Locations.Contracts;
+using WorkHarbor.SharedKernel.Time;
 using WorkHarbor.Specialists.Domain.Entities;
 
 namespace WorkHarbor.Specialists.Application.Profiles;
@@ -11,19 +12,22 @@ public sealed class SpecialistProfileService
     private readonly IAccountLookup _accounts;
     private readonly ILocationLookup _locations;
     private readonly SpecialistProfileReader _reader;
+    private readonly IClock _clock;
 
     public SpecialistProfileService(
         ISpecialistProfileRepository profiles,
         ISpecialistsUnitOfWork unitOfWork,
         IAccountLookup accounts,
         ILocationLookup locations,
-        SpecialistProfileReader reader)
+        SpecialistProfileReader reader,
+        IClock clock)
     {
         _profiles = profiles;
         _unitOfWork = unitOfWork;
         _accounts = accounts;
         _locations = locations;
         _reader = reader;
+        _clock = clock;
     }
 
     public async Task<SpecialistProfile> CreateAsync(Guid userId, Guid cityId, CancellationToken cancellationToken)
@@ -86,7 +90,7 @@ public sealed class SpecialistProfileService
         if (missing.Count > 0)
             throw new ProfileIncompleteException(missing);
 
-        profile.Publish();
+        profile.Publish(_clock.UtcNow);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return await _reader.ReadAsync(profile, userId, cancellationToken);

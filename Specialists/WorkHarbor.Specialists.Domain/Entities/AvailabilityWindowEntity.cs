@@ -41,5 +41,16 @@ public sealed class AvailabilityWindowEntity : BaseEntity
         return new AvailabilityWindowEntity(specialistProfileId, dayOfWeek, startTime, endTime);
     }
 
+    // Start inclusive, end exclusive. Translated to SQL in SpecialistSearchQuery: change both.
+    public bool Covers(DayOfWeek day, TimeOnly time)
+    {
+        if (day == DayOfWeek)
+            return time >= StartTime && (IsOvernight || time < EndTime);
+
+        return IsOvernight && DayOfWeek == DayBefore(day) && time < EndTime;
+    }
+
+    public static DayOfWeek DayBefore(DayOfWeek day) => (DayOfWeek)(((int)day + 6) % 7);
+
     private static bool IsWholeMinute(TimeOnly time) => time.Ticks % TimeSpan.TicksPerMinute == 0;
 }

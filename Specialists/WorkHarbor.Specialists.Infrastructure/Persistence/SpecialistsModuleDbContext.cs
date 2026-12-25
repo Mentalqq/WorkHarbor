@@ -16,6 +16,8 @@ public sealed class SpecialistsModuleDbContext : ModuleDbContext
 
     public DbSet<SpecialistProfileEntity> SpecialistProfiles => Set<SpecialistProfileEntity>();
 
+    public DbSet<SavedSpecialistEntity> SavedSpecialists => Set<SavedSpecialistEntity>();
+
     public DbSet<SpecialistPhotoEntity> SpecialistPhotos => Set<SpecialistPhotoEntity>();
 
     public DbSet<AvailabilityWindowEntity> AvailabilityWindows => Set<AvailabilityWindowEntity>();
