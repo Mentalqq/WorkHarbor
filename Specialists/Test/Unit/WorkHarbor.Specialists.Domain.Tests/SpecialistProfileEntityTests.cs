@@ -154,6 +154,8 @@ public class SpecialistProfileEntityTests
         var first = new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
 
         profile.Publish(first);
+        profile.SetHidden(true);
+        profile.SetHidden(false);
         profile.Publish(first.AddDays(3));
 
         Assert.Equal(first, profile.PublishedAt);

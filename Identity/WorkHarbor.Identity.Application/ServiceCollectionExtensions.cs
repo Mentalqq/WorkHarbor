@@ -68,6 +68,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<LogoutService>();
         services.AddScoped<AccountService>();
         services.AddScoped<UserProfileService>();
+        services.AddScoped<ExpiredSignInDataCleaner>();
 
         return services;
     }

@@ -24,13 +24,19 @@ public class PhoneSignInServiceTests
     private readonly RateLimitingOptions _limits = new();
     private readonly OtpCodeHasher _hasher = new(new OtpOptions { HashKey = "test-only-otp-hash-key-0123456789-abcdef" });
     private readonly PhoneSignInService _sut;
+    private readonly List<DateTime> _issued = [];
 
     public PhoneSignInServiceTests()
     {
         _clock.UtcNow.Returns(Now);
         _codes.Generate().Returns(Code);
         _challenges.FindUnconsumedForPhoneAsync(Phone, Arg.Any<CancellationToken>()).Returns([]);
-        _challenges.FindIssueTimesSinceAsync(Phone, Arg.Any<DateTime>(), Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns([]);
+        // Mirrors the repository contract: strictly after `since`, newest first, at most `maxCount`.
+        _challenges.FindIssueTimesSinceAsync(Phone, Arg.Any<DateTime>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(call => _issued.Where(time => time > call.ArgAt<DateTime>(1))
+                .OrderByDescending(time => time)
+                .Take(call.ArgAt<int>(2))
+                .ToList());
         _accessTokens.Issue(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<Guid>()).Returns("access");
         _credentials.FindByIdentityAsync(AuthProvider.Phone, Phone, Arg.Any<CancellationToken>()).Returns((AuthCredentialEntity?)null);
 
@@ -39,14 +45,13 @@ public class PhoneSignInServiceTests
         _sut = new PhoneSignInService(_challenges, _unitOfWork, _codes, _hasher, _sender, signIn, _limits, _clock);
     }
 
-    // Overrides the default [] only for calls asking for the per-hour maxCount, so it never leaks into the send-block check below.
-    private void GivenIssuedTimes(params DateTime[] newestFirst) =>
-        _challenges.FindIssueTimesSinceAsync(Phone, Arg.Any<DateTime>(), _limits.OtpRequestPerPhonePerHour, Arg.Any<CancellationToken>())
-            .Returns(newestFirst);
+    private void GivenIssuedTimes(params DateTime[] times) => _issued.AddRange(times);
 
-    private void GivenSendTimesInBlockWindow(params DateTime[] newestFirst) =>
-        _challenges.FindIssueTimesSinceAsync(Phone, Arg.Any<DateTime>(), _limits.OtpRequestMaxSendsPerPhone, Arg.Any<CancellationToken>())
-            .Returns(newestFirst);
+    private void GivenRedeemedCodeIssuedAt(DateTime issuedAt)
+    {
+        GivenIssuedTimes(issuedAt);
+        _challenges.FindLatestRedeemedIssueTimeAsync(Phone, Arg.Any<CancellationToken>()).Returns(issuedAt);
+    }
 
     private OtpCodeEntity GivenActiveChallenge()
     {
@@ -100,16 +105,28 @@ public class PhoneSignInServiceTests
         _challenges.Received(1).Add(Arg.Any<OtpCodeEntity>());
     }
 
+    private async Task<TimeSpan> RefusedRetryAfterAsync()
+    {
+        var exception = await Assert.ThrowsAsync<TooManyRequestsException>(
+            () => _sut.RequestOtpAsync(Phone, CancellationToken.None));
+        _challenges.DidNotReceive().Add(Arg.Any<OtpCodeEntity>());
+
+        return exception.RetryAfter;
+    }
+
+    private async Task AssertAllowedAsync()
+    {
+        await _sut.RequestOtpAsync(Phone, CancellationToken.None);
+
+        _challenges.Received(1).Add(Arg.Any<OtpCodeEntity>());
+    }
+
     [Fact]
     public async Task RequestOtpAsync_AnotherRequestWithinThirtySeconds_ThrowsWithTheRemainingWaitAndSendsNothing()
     {
         GivenIssuedTimes(Now.AddSeconds(-10));
 
-        var exception = await Assert.ThrowsAsync<TooManyRequestsException>(
-            () => _sut.RequestOtpAsync(Phone, CancellationToken.None));
-
-        Assert.Equal(TimeSpan.FromSeconds(20), exception.RetryAfter);
-        _challenges.DidNotReceive().Add(Arg.Any<OtpCodeEntity>());
+        Assert.Equal(TimeSpan.FromSeconds(20), await RefusedRetryAfterAsync());
         await _sender.DidNotReceive().SendAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
@@ -118,73 +135,88 @@ public class PhoneSignInServiceTests
     {
         GivenIssuedTimes(Now.AddSeconds(-30));
 
-        await _sut.RequestOtpAsync(Phone, CancellationToken.None);
+        await AssertAllowedAsync();
+    }
 
-        _challenges.Received(1).Add(Arg.Any<OtpCodeEntity>());
+    [Fact]
+    public async Task RequestOtpAsync_WithinThirtySecondsOfARedeemedCode_IsStillRefused()
+    {
+        GivenRedeemedCodeIssuedAt(Now.AddSeconds(-10));
+
+        Assert.Equal(TimeSpan.FromSeconds(20), await RefusedRetryAfterAsync());
     }
 
     [Fact]
     public async Task RequestOtpAsync_FifthRequestAlreadyInTheLastHour_ThrowsWithTheTimeUntilTheOldestAgesOut()
     {
+        _limits.OtpRequestMaxSendsPerPhone = 100;
         GivenIssuedTimes(
             Now.AddSeconds(-40), Now.AddMinutes(-10), Now.AddMinutes(-20), Now.AddMinutes(-30), Now.AddMinutes(-50));
 
-        var exception = await Assert.ThrowsAsync<TooManyRequestsException>(
-            () => _sut.RequestOtpAsync(Phone, CancellationToken.None));
-
-        Assert.Equal(TimeSpan.FromMinutes(10), exception.RetryAfter);
-        _challenges.DidNotReceive().Add(Arg.Any<OtpCodeEntity>());
+        Assert.Equal(TimeSpan.FromMinutes(10), await RefusedRetryAfterAsync());
     }
 
     [Fact]
-    public async Task RequestOtpAsync_FourRequestsInTheLastHour_IsAllowed()
+    public async Task RequestOtpAsync_FourRequestsInTheLastHour_IsAllowedByTheHourlyLimit()
     {
+        _limits.OtpRequestMaxSendsPerPhone = 100;
         GivenIssuedTimes(Now.AddSeconds(-40), Now.AddMinutes(-10), Now.AddMinutes(-20), Now.AddMinutes(-30));
 
-        await _sut.RequestOtpAsync(Phone, CancellationToken.None);
-
-        _challenges.Received(1).Add(Arg.Any<OtpCodeEntity>());
-    }
-
-    [Fact]
-    public async Task RequestOtpAsync_CountsTheLastHourOnly_AndAsksForNoMoreRowsThanTheLimit()
-    {
-        await _sut.RequestOtpAsync(Phone, CancellationToken.None);
-
-        await _challenges.Received(1).FindIssueTimesSinceAsync(
-            Phone, Now.AddHours(-1), _limits.OtpRequestPerPhonePerHour, Arg.Any<CancellationToken>());
+        await AssertAllowedAsync();
     }
 
     [Fact]
     public async Task RequestOtpAsync_FourthSendWithinADayOfTheThirdSend_ThrowsWithTheTimeUntilTheOldestAgesOut()
     {
-        GivenSendTimesInBlockWindow(Now.AddHours(-1), Now.AddHours(-10), Now.AddHours(-20));
+        GivenIssuedTimes(Now.AddHours(-1), Now.AddHours(-10), Now.AddHours(-20));
 
-        var exception = await Assert.ThrowsAsync<TooManyRequestsException>(
-            () => _sut.RequestOtpAsync(Phone, CancellationToken.None));
-
-        Assert.Equal(TimeSpan.FromHours(4), exception.RetryAfter);
-        _challenges.DidNotReceive().Add(Arg.Any<OtpCodeEntity>());
+        Assert.Equal(TimeSpan.FromHours(4), await RefusedRetryAfterAsync());
     }
 
     [Fact]
-    public async Task RequestOtpAsync_FourthSendMoreThanADayAfterTheEarliestOfTheThree_IsAllowed()
+    public async Task RequestOtpAsync_FourthSendADayAfterTheEarliestOfTheThree_IsAllowed()
     {
-        // The earliest of the three original sends has aged out of the 24h window, so only two remain in range.
-        GivenSendTimesInBlockWindow(Now.AddHours(-1), Now.AddHours(-10));
+        GivenIssuedTimes(Now.AddHours(-1), Now.AddHours(-10), Now.AddHours(-24));
 
-        await _sut.RequestOtpAsync(Phone, CancellationToken.None);
-
-        _challenges.Received(1).Add(Arg.Any<OtpCodeEntity>());
+        await AssertAllowedAsync();
     }
 
     [Fact]
-    public async Task RequestOtpAsync_AsksForNoMoreSendBlockRowsThanTheLimit()
+    public async Task RequestOtpAsync_ManySendsThatEndedInASignIn_AreNotCounted()
     {
-        await _sut.RequestOtpAsync(Phone, CancellationToken.None);
+        GivenIssuedTimes(Now.AddHours(-3), Now.AddHours(-2), Now.AddMinutes(-20), Now.AddMinutes(-10), Now.AddMinutes(-5));
+        GivenRedeemedCodeIssuedAt(Now.AddMinutes(-1));
 
-        await _challenges.Received(1).FindIssueTimesSinceAsync(
-            Phone, Now.AddHours(-_limits.OtpRequestBlockWindowHours), _limits.OtpRequestMaxSendsPerPhone, Arg.Any<CancellationToken>());
+        await AssertAllowedAsync();
+    }
+
+    [Fact]
+    public async Task RequestOtpAsync_TwoSendsAfterTheLastSignIn_AreAllowed()
+    {
+        GivenRedeemedCodeIssuedAt(Now.AddHours(-3));
+        GivenIssuedTimes(Now.AddHours(-5), Now.AddHours(-2), Now.AddHours(-1));
+
+        await AssertAllowedAsync();
+    }
+
+    [Fact]
+    public async Task RequestOtpAsync_ThreeSendsAfterTheLastSignIn_AreBlocked()
+    {
+        GivenRedeemedCodeIssuedAt(Now.AddHours(-4));
+        GivenIssuedTimes(Now.AddHours(-3), Now.AddHours(-2), Now.AddHours(-1));
+
+        Assert.Equal(TimeSpan.FromHours(21), await RefusedRetryAfterAsync());
+    }
+
+    [Fact]
+    public async Task RequestOtpAsync_FiveSendsInTheHourAfterTheLastSignIn_HitTheHourlyLimit()
+    {
+        _limits.OtpRequestMaxSendsPerPhone = 100;
+        GivenRedeemedCodeIssuedAt(Now.AddMinutes(-55));
+        GivenIssuedTimes(
+            Now.AddMinutes(-50), Now.AddMinutes(-40), Now.AddMinutes(-30), Now.AddMinutes(-20), Now.AddMinutes(-10));
+
+        Assert.Equal(TimeSpan.FromMinutes(10), await RefusedRetryAfterAsync());
     }
 
     [Fact]
@@ -215,6 +247,7 @@ public class PhoneSignInServiceTests
         Assert.Equal(Phone, result.User.Phone);
         Assert.False(result.User.IsRegistrationComplete);
         Assert.False(challenge.IsUsable(Now));
+        Assert.Equal(Now, challenge.RedeemedAt);
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
@@ -306,7 +339,7 @@ public class PhoneSignInServiceTests
     public async Task VerifyOtpAsync_AlreadyConsumedChallenge_Throws()
     {
         var challenge = GivenActiveChallenge();
-        challenge.Consume(Now);
+        challenge.Redeem(Now);
 
         await Assert.ThrowsAsync<InvalidOtpException>(() => _sut.VerifyOtpAsync(Phone, Code, CancellationToken.None));
     }
@@ -335,7 +368,7 @@ public class PhoneSignInServiceTests
             () => _sut.VerifyOtpAsync(Phone, Code, CancellationToken.None))).Message;
 
         _clock.UtcNow.Returns(Now);
-        wrong.Consume(Now);
+        wrong.Redeem(Now);
         var consumedMessage = (await Assert.ThrowsAsync<InvalidOtpException>(
             () => _sut.VerifyOtpAsync(Phone, Code, CancellationToken.None))).Message;
 

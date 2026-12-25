@@ -44,12 +44,17 @@ public sealed class BookingRepository : IBookingRepository
     }
 
     public async Task<IReadOnlyList<BookingEntity>> ListBlockingAsync(
-        Guid specialistId, DateTime from, DateTime to, DateTime now, CancellationToken cancellationToken) =>
-        await _db.Bookings.AsNoTracking()
-            .Where(b => b.SpecialistId == specialistId && b.StartsAt < to && b.EndsAt > from)
+        Guid specialistId, DateTime rangeStart, DateTime rangeEnd, DateTime now, CancellationToken cancellationToken)
+    {
+        var notStartedCutoff = BookingRules.NotStartedCutoff(now);
+
+        return await _db.Bookings.AsNoTracking()
+            .Where(b => b.SpecialistId == specialistId && b.StartsAt < rangeEnd && b.EndsAt > rangeStart)
             .Where(b => BookingRules.BlockingStatuses.Contains(b.Status))
             .Where(b => !(b.Status == BookingStatus.Held && b.ExpiresAt <= now))
+            .Where(b => !(b.Status == BookingStatus.Confirmed && b.EndsAt <= notStartedCutoff))
             .ToListAsync(cancellationToken);
+    }
 
     public Task<int> CountOpenHoldsAsync(Guid clientUserId, DateTime now, CancellationToken cancellationToken) =>
         _db.Bookings.CountAsync(
@@ -62,6 +67,23 @@ public sealed class BookingRepository : IBookingRepository
     public Task<int> ExpireAllOverdueHoldsAsync(DateTime now, CancellationToken cancellationToken) =>
         ExpireAsync(_db.Bookings, now, cancellationToken);
 
+    public Task<int> MarkAllNotStartedAsync(DateTime now, CancellationToken cancellationToken)
+    {
+        var cutoff = BookingRules.NotStartedCutoff(now);
+
+        return _db.Bookings
+            .Where(b => b.Status == BookingStatus.Confirmed && b.EndsAt <= cutoff)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(b => b.Status, BookingStatus.NotStarted)
+                    .SetProperty(b => b.UpdatedAt, now),
+                cancellationToken);
+    }
+
+    public Task<bool> HasJobInProgressAsync(Guid specialistUserId, CancellationToken cancellationToken) =>
+        _db.Bookings.AnyAsync(
+            b => b.SpecialistUserId == specialistUserId && b.Status == BookingStatus.InProgress, cancellationToken);
+
     // ExecuteUpdate bypasses the save-time stamping, so UpdatedAt is set here.
     private static Task<int> ExpireAsync(
         IQueryable<BookingEntity> bookings, DateTime now, CancellationToken cancellationToken) =>
@@ -73,11 +95,18 @@ public sealed class BookingRepository : IBookingRepository
                     .SetProperty(b => b.UpdatedAt, now),
                 cancellationToken);
 
-    private static Expression<Func<BookingEntity, bool>> InGroup(BookingGroup group, DateTime now) => group switch
+    private static Expression<Func<BookingEntity, bool>> InGroup(BookingGroup group, DateTime now)
     {
-        BookingGroup.Requests => b => b.Status == BookingStatus.Held && b.ExpiresAt > now,
-        BookingGroup.Upcoming => b => b.Status == BookingStatus.Confirmed || b.Status == BookingStatus.InProgress,
-        _ => b => (b.Status != BookingStatus.Held && b.Status != BookingStatus.Confirmed && b.Status != BookingStatus.InProgress)
-            || (b.Status == BookingStatus.Held && b.ExpiresAt <= now),
-    };
+        var notStartedCutoff = BookingRules.NotStartedCutoff(now);
+
+        return group switch
+        {
+            BookingGroup.Requests => b => b.Status == BookingStatus.Held && b.ExpiresAt > now,
+            BookingGroup.Upcoming => b => (b.Status == BookingStatus.Confirmed && b.EndsAt > notStartedCutoff)
+                || b.Status == BookingStatus.InProgress,
+            _ => b => (b.Status != BookingStatus.Held && b.Status != BookingStatus.Confirmed && b.Status != BookingStatus.InProgress)
+                || (b.Status == BookingStatus.Held && b.ExpiresAt <= now)
+                || (b.Status == BookingStatus.Confirmed && b.EndsAt <= notStartedCutoff),
+        };
+    }
 }

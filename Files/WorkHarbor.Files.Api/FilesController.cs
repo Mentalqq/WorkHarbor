@@ -32,8 +32,7 @@ public sealed class FilesController : ControllerBase
     public async Task<ActionResult<UploadPhotoResponse>> Upload(
         [FromForm] UploadPhotoRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         await using var content = request.File.OpenReadStream();
         var stored = await _storage.SaveAsync(FilePurposeNames.Parse(request.Purpose), userId, content, cancellationToken);
@@ -61,8 +60,7 @@ public sealed class FilesController : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         await _deleter.DeleteAsync(id, userId, cancellationToken);
         return NoContent();

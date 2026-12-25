@@ -51,7 +51,7 @@ public sealed class PhoneSignInService
         _challenges.Add(challenge);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // After the save: a code must never be sent for a challenge that was not persisted.
+        // After the save: a code must never be sent for a challenge that was not persited.
         await _sender.SendAsync(phone, code, cancellationToken);
     }
 
@@ -70,7 +70,7 @@ public sealed class PhoneSignInService
             throw new InvalidOtpException();
         }
 
-        challenge.Consume(now);
+        challenge.Redeem(now);
 
         return await _signIn.CompleteAsync(AuthCredentialEntity.CreateFromPhone(phone), fullName: null, photo: null, cancellationToken);
     }
@@ -78,29 +78,31 @@ public sealed class PhoneSignInService
     // Counted from the stored challenges, so the limits hold across instances and need no request-body buffering.
     private async Task EnsureWithinPerPhoneLimitsAsync(string phone, DateTime now, CancellationToken cancellationToken)
     {
-        var perHour = _limits.OtpRequestPerPhonePerHour;
         var interval = TimeSpan.FromSeconds(_limits.OtpRequestPerPhoneIntervalSeconds);
+        var recent = await _challenges.FindIssueTimesSinceAsync(phone, now - interval, 1, cancellationToken);
+        if (recent.Count > 0)
+            throw new TooManyRequestsException(recent[0] + interval - now);
 
-        var issuedTimes = await _challenges.FindIssueTimesSinceAsync(phone, now - PerPhoneHourWindow, perHour, cancellationToken);
+        // A sign-in that worked proves the sends up to it were wanted: they no longer count.
+        var redeemed = await _challenges.FindLatestRedeemedIssueTimeAsync(phone, cancellationToken);
 
-        if (issuedTimes.Count > 0 && now - issuedTimes[0] < interval)
-            throw new TooManyRequestsException(interval - (now - issuedTimes[0]));
+        await EnsureWithinCountAsync(
+            phone, now, PerPhoneHourWindow, _limits.OtpRequestPerPhonePerHour, redeemed, cancellationToken);
 
-        if (issuedTimes.Count >= perHour)
-            throw new TooManyRequestsException(issuedTimes[perHour - 1] + PerPhoneHourWindow - now);
-
-        await EnsureWithinSendBlockWindowAsync(phone, now, cancellationToken);
+        // A separate, hard send-block: distinct from the rolling per-hour count above, not a replacement for it.
+        await EnsureWithinCountAsync(
+            phone, now, TimeSpan.FromHours(_limits.OtpRequestBlockWindowHours), _limits.OtpRequestMaxSendsPerPhone,
+            redeemed, cancellationToken);
     }
 
-    // A separate, hard 24h send-block: distinct from the rolling per-hour count above, not a replacement for it.
-    private async Task EnsureWithinSendBlockWindowAsync(string phone, DateTime now, CancellationToken cancellationToken)
+    private async Task EnsureWithinCountAsync(
+        string phone, DateTime now, TimeSpan window, int maxSends, DateTime? redeemed, CancellationToken cancellationToken)
     {
-        var blockWindow = TimeSpan.FromHours(_limits.OtpRequestBlockWindowHours);
-        var maxSends = _limits.OtpRequestMaxSendsPerPhone;
+        var windowStart = now - window;
+        var since = redeemed > windowStart ? redeemed.Value : windowStart;
 
-        var issuedTimes = await _challenges.FindIssueTimesSinceAsync(phone, now - blockWindow, maxSends, cancellationToken);
-
+        var issuedTimes = await _challenges.FindIssueTimesSinceAsync(phone, since, maxSends, cancellationToken);
         if (issuedTimes.Count >= maxSends)
-            throw new TooManyRequestsException(issuedTimes[maxSends - 1] + blockWindow - now);
+            throw new TooManyRequestsException(issuedTimes[maxSends - 1] + window - now);
     }
 }

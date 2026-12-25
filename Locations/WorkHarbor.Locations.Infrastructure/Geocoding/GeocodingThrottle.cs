@@ -4,7 +4,7 @@ using WorkHarbor.Locations.Application.Geocoding;
 namespace WorkHarbor.Locations.Infrastructure.Geocoding;
 
 // Singleton: the gap must hold across every request in the process, not per HttpClient instance.
-public sealed class GeocodingThrottle
+public sealed class GeocodingThrottle : IDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly TimeSpan _minInterval;
@@ -19,6 +19,8 @@ public sealed class GeocodingThrottle
         _maxQueueLength = options.Value.MaxQueueLength;
         _timeProvider = timeProvider;
     }
+
+    public void Dispose() => _gate.Dispose();
 
     public async Task WaitTurnAsync(CancellationToken cancellationToken)
     {

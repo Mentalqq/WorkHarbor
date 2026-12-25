@@ -10,7 +10,7 @@ async function load(fileId: string): Promise<Response> {
   return fetch(uri, { headers });
 }
 
-// react-native-web drops <Image> source headers, so the bytes are fetched and shown from an object URL.
+// react-native-web drops <Image> source headers, so the bytes are feched and shown from an object URL.
 export function RemotePhoto({ fileId, label, style }: Props) {
   const [url, setUrl] = useState<string | null>(null);
 

@@ -20,8 +20,7 @@ public sealed class UsersController : ControllerBase
     [HttpGet("me")]
     public async Task<ActionResult<CurrentUserResponse>> GetCurrentUser(CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.GetAsync(userId, cancellationToken);
         return CurrentUserResponse.From(profile);
@@ -31,8 +30,7 @@ public sealed class UsersController : ControllerBase
     public async Task<ActionResult<CurrentUserResponse>> UpdateProfile(
         UpdateProfileRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.SetFullNameAsync(userId, request.FullName, cancellationToken);
         return CurrentUserResponse.From(profile);
@@ -41,11 +39,11 @@ public sealed class UsersController : ControllerBase
     [HttpPut("me/role")]
     public async Task<ActionResult<CurrentUserResponse>> UpdateRole(UpdateRoleRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         // ValidationActionFilter has already rejected an unknown role, so the parse always succeeds here.
-        WireFormat.TryParseRole(request.Role, out var role);
+        if (!WireFormat.TryParseRole(request.Role, out var role))
+            throw new InvalidOperationException("Validation let an unknown role through.");
 
         var profile = await _profiles.SetRoleAsync(userId, role, cancellationToken);
         return CurrentUserResponse.From(profile);
@@ -55,8 +53,7 @@ public sealed class UsersController : ControllerBase
     public async Task<ActionResult<CurrentUserResponse>> UpdateLocation(
         UpdateLocationRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         // ValidationActionFilter has already rejected missing coordinates, so both have values here.
         var location = new UserLocation(
@@ -76,8 +73,7 @@ public sealed class UsersController : ControllerBase
     [HttpPut("me/photo")]
     public async Task<ActionResult<CurrentUserResponse>> SetPhoto(SetPhotoRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.SetPhotoAsync(userId, request.FileId, cancellationToken);
         return CurrentUserResponse.From(profile);
@@ -86,8 +82,7 @@ public sealed class UsersController : ControllerBase
     [HttpDelete("me/photo")]
     public async Task<ActionResult<CurrentUserResponse>> ClearPhoto(CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.ClearPhotoAsync(userId, cancellationToken);
         return CurrentUserResponse.From(profile);
@@ -97,8 +92,7 @@ public sealed class UsersController : ControllerBase
     public async Task<ActionResult<CurrentUserResponse>> UpdateLanguage(
         UpdateLanguageRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.SetLanguageAsync(userId, request.Language, cancellationToken);
         return CurrentUserResponse.From(profile);

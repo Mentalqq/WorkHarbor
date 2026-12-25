@@ -70,7 +70,7 @@ public sealed class SpecialistSearchQuery : ISpecialistSearchQuery
                 .OrderBy(p => services.Where(s => s.SpecialistProfileId == p.Id).Min(s => (decimal?)s.Price) == null)
                 .ThenByDescending(p => services.Where(s => s.SpecialistProfileId == p.Id).Min(s => (decimal?)s.Price))
                 .ThenBy(p => p.Id),
-            _ => profiles.OrderBy(p => p.PublishedAt).ThenBy(p => p.Id),
+            _ => profiles.OrderByDescending(p => p.PublishedAt).ThenBy(p => p.Id),
         };
 
         var rows = await ToRows(

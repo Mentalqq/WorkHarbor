@@ -117,9 +117,12 @@ public sealed class BookingEntity : BaseEntity
             note);
     }
 
-    public BookingStatus EffectiveStatus(DateTime now) => BookingRules.EffectiveStatus(Status, ExpiresAt, now);
+    public BookingStatus EffectiveStatus(DateTime now) => BookingRules.EffectiveStatus(Status, ExpiresAt, EndsAt, now);
 
     public bool CanSendMessages(DateTime now) => BookingRules.CanSendMessages(EffectiveStatus(now));
+
+    public bool CanStart(Guid userId, DateTime now) =>
+        RoleOf(userId) == BookingRole.Specialist && BookingRules.CanStart(EffectiveStatus(now), StartsAt, now);
 
     public BookingRole? RoleOf(Guid userId)
     {
@@ -180,6 +183,8 @@ public sealed class BookingEntity : BaseEntity
     {
         EnsureSpecialist(actorUserId);
         EnsureStatus(now, BookingStatus.Confirmed);
+        if (BookingRules.IsTooEarlyToStart(StartsAt, now))
+            throw new BookingStartTooEarlyException();
 
         Leave(BookingStatus.InProgress);
     }

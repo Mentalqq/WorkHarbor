@@ -12,5 +12,11 @@ public interface IOtpCodeRepository
     Task<IReadOnlyList<DateTime>> FindIssueTimesSinceAsync(
         string phone, DateTime since, int maxCount, CancellationToken cancellationToken);
 
+    // Issue time of the newest code that signed someone in.
+    Task<DateTime?> FindLatestRedeemedIssueTimeAsync(string phone, CancellationToken cancellationToken);
+
+    // Hard delete.
+    Task<int> DeleteIssuedBeforeAsync(DateTime cutoff, CancellationToken cancellationToken);
+
     void Add(OtpCodeEntity code);
 }

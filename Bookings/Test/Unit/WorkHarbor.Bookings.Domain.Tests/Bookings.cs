@@ -37,9 +37,9 @@ internal static class Bookings
                 if (status == BookingStatus.CancelledBySpecialist)
                     booking.Cancel(Specialist, Now);
                 if (status is BookingStatus.InProgress or BookingStatus.Done)
-                    booking.Start(Specialist, Now);
+                    booking.Start(Specialist, booking.StartsAt);
                 if (status == BookingStatus.Done)
-                    booking.Complete(Specialist, Now);
+                    booking.Complete(Specialist, booking.StartsAt);
                 break;
         }
 

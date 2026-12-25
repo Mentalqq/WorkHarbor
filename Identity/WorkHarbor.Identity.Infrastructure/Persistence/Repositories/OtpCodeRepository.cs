@@ -34,5 +34,15 @@ public sealed class OtpCodeRepository : IOtpCodeRepository
             .Take(maxCount)
             .ToListAsync(cancellationToken);
 
+    public Task<DateTime?> FindLatestRedeemedIssueTimeAsync(string phone, CancellationToken cancellationToken) =>
+        _db.OtpCodes
+            .Where(c => c.Phone == phone && c.RedeemedAt != null)
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => (DateTime?)c.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<int> DeleteIssuedBeforeAsync(DateTime cutoff, CancellationToken cancellationToken) =>
+        _db.OtpCodes.IgnoreQueryFilters().Where(c => c.CreatedAt < cutoff).ExecuteDeleteAsync(cancellationToken);
+
     public void Add(OtpCodeEntity code) => _db.OtpCodes.Add(code);
 }

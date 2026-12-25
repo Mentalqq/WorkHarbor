@@ -54,7 +54,8 @@ public sealed class AuthController : ControllerBase
         ExternalSignInRequest request, CancellationToken cancellationToken)
     {
         // ValidationActionFilter has already rejected an unknown provider, so the parse always succeeds here.
-        WireFormat.TryParseExternalProvider(request.Provider, out var provider);
+        if (!WireFormat.TryParseExternalProvider(request.Provider, out var provider))
+            throw new InvalidOperationException("Validation let an unknown provider through.");
 
         var session = await _externalSignIn.SignInAsync(provider, request.IdToken, cancellationToken);
         return SessionResponse.From(session);

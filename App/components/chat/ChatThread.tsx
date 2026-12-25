@@ -53,7 +53,7 @@ export function ChatThread({ bookingId }: { bookingId: string }) {
     failed: item.failed,
     onRetry: item.failed ? () => chat.retry(item.clientMessageId) : undefined,
   }));
-  // Newest first: an inverted list starts at the bottom and reaches its "end" at the oldest message.
+  // Newest first: an invertted list starts at the bottom and reaches its "end" at the oldest message.
   const rows = [...sent, ...waiting].reverse();
 
   return (

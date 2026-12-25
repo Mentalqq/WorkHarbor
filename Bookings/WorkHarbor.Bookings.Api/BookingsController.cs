@@ -46,8 +46,7 @@ public sealed class BookingsController : ControllerBase
     public async Task<ActionResult<BookingResponse>> Create(
         CreateBookingRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var booking = await _creation.CreateAsync(
             userId,
@@ -63,8 +62,7 @@ public sealed class BookingsController : ControllerBase
     public async Task<ActionResult<BookingPageResponse>> List(
         [FromQuery] ListBookingsRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var page = await _queries.ListAsync(
             userId,
@@ -80,8 +78,7 @@ public sealed class BookingsController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<BookingResponse>> Get(Guid id, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         return BookingResponse.From(await _queries.GetAsync(userId, id, cancellationToken));
     }
@@ -90,8 +87,7 @@ public sealed class BookingsController : ControllerBase
     public async Task<ActionResult<BookingResponse>> Accept(
         Guid id, AcceptBookingRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var booking = await _actions.AcceptAsync(
             userId, id, request.DurationMinutes.GetValueOrDefault(), request.Price.GetValueOrDefault(), cancellationToken);
@@ -102,8 +98,7 @@ public sealed class BookingsController : ControllerBase
     [HttpPost("{id:guid}/decline")]
     public async Task<ActionResult<BookingResponse>> Decline(Guid id, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         return BookingResponse.From(await _actions.DeclineAsync(userId, id, cancellationToken));
     }
@@ -111,8 +106,7 @@ public sealed class BookingsController : ControllerBase
     [HttpPost("{id:guid}/cancel")]
     public async Task<ActionResult<BookingResponse>> Cancel(Guid id, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         return BookingResponse.From(await _actions.CancelAsync(userId, id, cancellationToken));
     }
@@ -120,8 +114,7 @@ public sealed class BookingsController : ControllerBase
     [HttpPost("{id:guid}/start")]
     public async Task<ActionResult<BookingResponse>> Start(Guid id, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         return BookingResponse.From(await _actions.StartAsync(userId, id, cancellationToken));
     }
@@ -129,8 +122,7 @@ public sealed class BookingsController : ControllerBase
     [HttpPost("{id:guid}/complete")]
     public async Task<ActionResult<BookingResponse>> Complete(Guid id, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         return BookingResponse.From(await _actions.CompleteAsync(userId, id, cancellationToken));
     }

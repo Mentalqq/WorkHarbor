@@ -6,7 +6,7 @@ import { DirectionView } from "./DirectionView";
 
 type Props = { title: string; onClose: () => void; children: ReactNode };
 
-// Mounted only while open, so its content starts fresh each time.
+// Mounted only while open, so its content starts frech each time.
 export function BottomSheet({ title, onClose, children }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();

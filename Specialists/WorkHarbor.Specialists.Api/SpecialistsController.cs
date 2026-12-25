@@ -43,8 +43,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> Create(
         CreateProfileRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.CreateAsync(userId, request.CityId, cancellationToken);
         return CreatedAtAction(nameof(Get), SpecialistProfileResponse.From(profile));
@@ -53,8 +52,7 @@ public sealed class SpecialistsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<SpecialistProfileResponse>> Get(CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.GetAsync(userId, cancellationToken);
         return SpecialistProfileResponse.From(profile);
@@ -63,8 +61,7 @@ public sealed class SpecialistsController : ControllerBase
     [HttpPost("publish")]
     public async Task<ActionResult<SpecialistProfileResponse>> Publish(CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.PublishAsync(userId, cancellationToken);
         return SpecialistProfileResponse.From(profile);
@@ -74,8 +71,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> ChangeCity(
         ChangeCityRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.ChangeCityAsync(userId, request.CityId, cancellationToken);
         return SpecialistProfileResponse.From(profile);
@@ -85,8 +81,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> SetDescription(
         SetBioRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.SetBioAsync(userId, request.Bio, cancellationToken);
         return SpecialistProfileResponse.From(profile);
@@ -96,8 +91,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> AddPhoto(
         AddPhotoRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _photos.AddAsync(userId, request.FileId, cancellationToken);
         return SpecialistProfileResponse.From(profile);
@@ -107,8 +101,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> SetTrades(
         SetTradesRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         // ValidationActionFilter has already rejected a missing list.
         var profile = await _trades.SetTradesAsync(userId, request.TradeIds ?? [], cancellationToken);
@@ -119,8 +112,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> AddService(
         AddServiceRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _services.AddAsync(userId, request.CatalogServiceId, request.Price, cancellationToken);
         return SpecialistProfileResponse.From(profile);
@@ -130,8 +122,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> ChangeServicePrice(
         Guid id, ChangePriceRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _services.UpdatePriceAsync(userId, id, request.Price, cancellationToken);
         return SpecialistProfileResponse.From(profile);
@@ -140,8 +131,7 @@ public sealed class SpecialistsController : ControllerBase
     [HttpDelete("services/{id:guid}")]
     public async Task<IActionResult> RemoveService(Guid id, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         await _services.RemoveAsync(userId, id, cancellationToken);
         return NoContent();
@@ -151,8 +141,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> SetAvailability(
         SetAvailabilityRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         // ValidationActionFilter has already rejected a missing list, an unknown day and missing times.
         var windows = (request.Windows ?? []).Select(window => new AvailabilityWindowInput(
@@ -168,8 +157,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> SetVisibility(
         SetVisibilityRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.SetVisibilityAsync(userId, request.IsHidden.GetValueOrDefault(), cancellationToken);
         return SpecialistProfileResponse.From(profile);
@@ -179,8 +167,7 @@ public sealed class SpecialistsController : ControllerBase
     public async Task<ActionResult<SpecialistProfileResponse>> SetPaymentMethods(
         SetPaymentMethodsRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         // ValidationActionFilter has already rejected a missing list and unknown names.
         var methods = (request.Methods ?? []).Select(name => EnumWireFormat.TryParse<PaymentMethod>(name, out var method) ? method : default).ToList();
@@ -192,8 +179,7 @@ public sealed class SpecialistsController : ControllerBase
     [HttpDelete("photos/{fileId:guid}")]
     public async Task<IActionResult> RemovePhoto(Guid fileId, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         await _photos.RemoveAsync(userId, fileId, cancellationToken);
         return NoContent();

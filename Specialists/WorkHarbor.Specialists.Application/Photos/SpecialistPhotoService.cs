@@ -5,7 +5,7 @@ using WorkHarbor.Specialists.Domain.Entities;
 
 namespace WorkHarbor.Specialists.Application.Photos;
 
-public sealed class SpecialistPhotoService
+public sealed partial class SpecialistPhotoService
 {
     private readonly ISpecialistProfileRepository _profiles;
     private readonly ISpecialistPhotoRepository _photos;
@@ -74,7 +74,10 @@ public sealed class SpecialistPhotoService
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "Could not delete removed work photo {FileId}", fileId);
+            LogPhotoDeleteFailed(_logger, ex, fileId);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not delete removed work photo {FileId}")]
+    private static partial void LogPhotoDeleteFailed(ILogger logger, Exception exception, Guid fileId);
 }

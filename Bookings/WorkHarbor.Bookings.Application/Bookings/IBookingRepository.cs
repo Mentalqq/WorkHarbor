@@ -11,14 +11,14 @@ public interface IBookingRepository
 
     void Add(BookingEntity booking);
 
-    // Overdue holds count as past, whatever status is stored.
+    // Overdue holds and never-started bookings count as past, whatever status is stored.
     Task<(IReadOnlyList<BookingEntity> Items, int Total)> ListAsync(
         Guid userId, BookingRole role, BookingGroup group, int page, int pageSize, DateTime now,
         CancellationToken cancellationToken);
 
-    // Bookings of a blocking status that overlap [from, to); overdue holds are left out.
+    // Bookings of a blocking status that overlap [rangeStart, rangeEnd); overdue holds and never-started ones are left out.
     Task<IReadOnlyList<BookingEntity>> ListBlockingAsync(
-        Guid specialistId, DateTime from, DateTime to, DateTime now, CancellationToken cancellationToken);
+        Guid specialistId, DateTime rangeStart, DateTime rangeEnd, DateTime now, CancellationToken cancellationToken);
 
     Task<int> CountOpenHoldsAsync(Guid clientUserId, DateTime now, CancellationToken cancellationToken);
 
@@ -26,4 +26,8 @@ public interface IBookingRepository
     Task ExpireOverdueHoldsAsync(Guid specialistId, DateTime now, CancellationToken cancellationToken);
 
     Task<int> ExpireAllOverdueHoldsAsync(DateTime now, CancellationToken cancellationToken);
+
+    Task<int> MarkAllNotStartedAsync(DateTime now, CancellationToken cancellationToken);
+
+    Task<bool> HasJobInProgressAsync(Guid specialistUserId, CancellationToken cancellationToken);
 }

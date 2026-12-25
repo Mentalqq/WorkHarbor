@@ -11,10 +11,10 @@ public static class SessionIdentityExtensions
         var authCredentialClaim = principal.FindFirstValue(JwtSessionClaims.AuthCredentialId);
         var sessionClaim = principal.FindFirstValue(JwtSessionClaims.SessionId);
 
-        return principal.GetUserId() is { } userId
+        return principal.HasUserId()
             && Guid.TryParse(authCredentialClaim, out var authCredentialId)
             && Guid.TryParse(sessionClaim, out var sessionId)
-            ? new SessionIdentity(userId, authCredentialId, sessionId)
+            ? new SessionIdentity(principal.GetUserId(), authCredentialId, sessionId)
             : null;
     }
 }

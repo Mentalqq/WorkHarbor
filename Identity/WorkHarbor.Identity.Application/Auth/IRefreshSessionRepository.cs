@@ -15,4 +15,7 @@ public interface IRefreshSessionRepository
     void Add(RefreshSessionEntity session);
 
     void Revoke(RefreshSessionEntity session);
+
+    // Hard delete by expiry alone: unexpired rotated or revoked rows are what reuse detection reads.
+    Task<int> DeleteExpiredAsync(DateTime now, CancellationToken cancellationToken);
 }

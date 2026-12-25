@@ -27,4 +27,7 @@ public sealed class RefreshSessionRepository : IRefreshSessionRepository
 
     // Remove is a soft delete here: BaseEntityStamping turns it into DeletedAt on SaveChanges.
     public void Revoke(RefreshSessionEntity session) => _db.RefreshSessions.Remove(session);
+
+    public Task<int> DeleteExpiredAsync(DateTime now, CancellationToken cancellationToken) =>
+        _db.RefreshSessions.IgnoreQueryFilters().Where(s => s.ExpiresAt <= now).ExecuteDeleteAsync(cancellationToken);
 }

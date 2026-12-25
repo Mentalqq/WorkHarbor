@@ -21,8 +21,7 @@ public sealed class NotificationPreferencesController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<NotificationPreferencesResponse>> Get(CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var preferences = await _preferences.GetAsync(userId, cancellationToken);
         return NotificationPreferencesResponse.From(preferences);
@@ -32,8 +31,7 @@ public sealed class NotificationPreferencesController : ControllerBase
     public async Task<ActionResult<NotificationPreferencesResponse>> Set(
         SetPreferencesRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         // ValidationActionFilter has already rejected a missing list, unknown categories and missing flags.
         var changes = (request.Categories ?? []).Select(item => new CategoryPreference(

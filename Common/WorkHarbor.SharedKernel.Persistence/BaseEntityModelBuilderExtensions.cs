@@ -17,7 +17,7 @@ public static class BaseEntityModelBuilderExtensions
 
         foreach (var root in roots)
         {
-            modelBuilder.Entity(root.ClrType).Property(typeof(uint), ConcurrencyTokenColumn)
+            modelBuilder.Entity(root.ClrType).Property<uint>(ConcurrencyTokenColumn)
                 .HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
             root.SetQueryFilter(NotDeleted(root.ClrType));
         }

@@ -8,7 +8,7 @@ using WorkHarbor.Locations.Infrastructure.Persistence;
 namespace WorkHarbor.Locations.Infrastructure.Import;
 
 // GeoNames data is CC BY 4.0, which requires visible credit: see App/components/CityCredit.tsx.
-public sealed class GeoNamesImportService
+public sealed partial class GeoNamesImportService
 {
     private const string BaseUrl = "https://download.geonames.org/export/dump/";
     private const string Admin1FileName = "admin1CodesASCII.txt";
@@ -46,7 +46,7 @@ public sealed class GeoNamesImportService
             foreach (var source in GeoNamesCountries.All)
             {
                 var imported = await ImportCitiesAsync(source, regions, cancellationToken);
-                _logger.LogInformation("Imported {Count} cities for {Country}", imported, source.Name);
+                LogImported(_logger, imported, source.Name);
             }
 
             await transaction.CommitAsync(cancellationToken);
@@ -100,7 +100,7 @@ public sealed class GeoNamesImportService
 
     private async Task<int> ImportCitiesAsync(
         GeoNamesCountrySource source,
-        IReadOnlyDictionary<(string CountryCode, string Admin1Code), RegionEntity> regions,
+        Dictionary<(string CountryCode, string Admin1Code), RegionEntity> regions,
         CancellationToken cancellationToken)
     {
         using var archive = await DownloadZipAsync(source.DumpFileName, cancellationToken);
@@ -143,12 +143,10 @@ public sealed class GeoNamesImportService
         if (batch.Count > 0)
             await FlushAsync(batch, cancellationToken);
 
-        _logger.LogInformation(
-            "{Country}: kept {Kept} cities, dropped {Dropped} below population {MinPopulation}",
-            source.Name, total, droppedBelowThreshold, _options.MinPopulation);
+        LogKept(_logger, source.Name, total, droppedBelowThreshold, _options.MinPopulation);
 
         if (skippedNoRegion > 0)
-            _logger.LogWarning("Skipped {Count} {Country} rows with no matching region", skippedNoRegion, source.Name);
+            LogSkippedWithoutRegion(_logger, skippedNoRegion, source.Name);
 
         return total;
     }
@@ -171,4 +169,13 @@ public sealed class GeoNamesImportService
         _db.ChangeTracker.Clear();
         batch.Clear();
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Imported {Count} cities for {Country}")]
+    private static partial void LogImported(ILogger logger, int count, string country);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Country}: kept {Kept} cities, dropped {Dropped} below population {MinPopulation}")]
+    private static partial void LogKept(ILogger logger, string country, int kept, int dropped, long minPopulation);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Skipped {Count} {Country} rows with no matching region")]
+    private static partial void LogSkippedWithoutRegion(ILogger logger, int count, string country);
 }

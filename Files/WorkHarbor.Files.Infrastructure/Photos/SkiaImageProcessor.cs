@@ -8,7 +8,7 @@ public sealed class SkiaImageProcessor : IImageProcessor
 {
     private static readonly SKSamplingOptions DownscaleSampling = new(SKCubicResampler.Mitchell);
 
-    // Orientation moves whole pixels, so no filtering.
+    // Orientaion moves whole pixels, so no filtering.
     private static readonly SKSamplingOptions ExactSampling = new(SKFilterMode.Nearest);
 
     private readonly ImageProcessingOptions _options;

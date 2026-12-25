@@ -11,4 +11,5 @@ public enum BookingStatus
     CancelledByClient = 6,
     CancelledBySpecialist = 7,
     Expired = 8,
+    NotStarted = 9,
 }

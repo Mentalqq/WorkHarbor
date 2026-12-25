@@ -36,17 +36,19 @@ public sealed class ConcurrencyBoundedWindowLimiter : ReplenishingRateLimiter
 
     protected override void Dispose(bool disposing)
     {
-        if (!disposing)
-            return;
+        if (disposing)
+        {
+            _chain.Dispose();
+            _concurrency.Dispose();
+            _window.Dispose();
+        }
 
-        _chain.Dispose();
-        _concurrency.Dispose();
-        _window.Dispose();
+        base.Dispose(disposing);
     }
 
-    protected override ValueTask DisposeAsyncCore()
+    protected override async ValueTask DisposeAsyncCore()
     {
         Dispose(true);
-        return ValueTask.CompletedTask;
+        await base.DisposeAsyncCore();
     }
 }

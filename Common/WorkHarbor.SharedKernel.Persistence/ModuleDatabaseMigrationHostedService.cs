@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace WorkHarbor.SharedKernel.Persistence;
 
 // Development only; a deployed environment applies migrations out of band (reviewed SQL).
-public sealed class ModuleDatabaseMigrationHostedService<TContext> : IHostedService
+public sealed partial class ModuleDatabaseMigrationHostedService<TContext> : IHostedService
     where TContext : DbContext
 {
     private readonly IServiceProvider _serviceProvider;
@@ -37,8 +37,11 @@ public sealed class ModuleDatabaseMigrationHostedService<TContext> : IHostedServ
         await db.Database.MigrateAsync(cancellationToken);
 
         foreach (var migration in pending)
-            _logger.LogInformation("Applied migration {Migration}", migration);
+            LogApplied(_logger, migration);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Applied migration {Migration}")]
+    private static partial void LogApplied(ILogger logger, string migration);
 }
