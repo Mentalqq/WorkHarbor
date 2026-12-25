@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import type { CurrentUserResponse } from "./api";
+import type { CurrentUserResponse } from "./account-types";
 import { homeFor } from "./session";
 
 export function leaveScreen(user: CurrentUserResponse | null) {

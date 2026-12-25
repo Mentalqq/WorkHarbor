@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { StyleSheet, Text } from "react-native";
 import { useAction } from "../../hooks/use-action";
 import { useSetupFlow } from "../../hooks/use-setup-flow";
-import { ApiError } from "../../lib/api";
+import { ApiError } from "../../lib/http";
 import { errorMessage } from "../../lib/errors";
 import { useTranslation } from "../../lib/language";
 import { routes } from "../../lib/session";

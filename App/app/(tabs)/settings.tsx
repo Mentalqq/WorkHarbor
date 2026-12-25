@@ -11,7 +11,8 @@ import { SettingsName } from "../../components/SettingsName";
 import { SettingsSpecialist } from "../../components/SettingsSpecialist";
 import { TabScreen } from "../../components/TabScreen";
 import { useAction } from "../../hooks/use-action";
-import { api, type Role } from "../../lib/api";
+import { accountApi } from "../../lib/account-api";
+import type { Role } from "../../lib/account-types";
 import { errorMessage } from "../../lib/errors";
 import { languages } from "../../lib/i18n";
 import { useTranslation } from "../../lib/language";
@@ -34,7 +35,7 @@ export default function SettingsTab() {
     if (next === user?.role) return;
     void role.run(async () => {
       if (next === "client" && (await isListedInSearch())) setConfirmingHide(true);
-      else updateUser(await api.updateRole(next));
+      else updateUser(await accountApi.updateRole(next));
     });
   }
 

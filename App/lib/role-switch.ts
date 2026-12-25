@@ -1,4 +1,6 @@
-import { api, ApiError, type CurrentUserResponse } from "./api";
+import { accountApi } from "./account-api";
+import { ApiError } from "./http";
+import type { CurrentUserResponse } from "./account-types";
 import { specialistApi } from "./specialist-api";
 
 // Asks the server, not the cached state: a wrong "no" would leave a client listed as a specialist.
@@ -15,5 +17,5 @@ export async function isListedInSearch(): Promise<boolean> {
 // Order matters: a failed hide must leave the role unchanged.
 export async function hideThenBecomeClient(): Promise<CurrentUserResponse> {
   await specialistApi.setVisibility(true);
-  return api.updateRole("client");
+  return accountApi.updateRole("client");
 }

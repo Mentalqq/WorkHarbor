@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
-import { ApiError } from "../lib/api";
+import { ApiError } from "../lib/http";
 import { bookingsApi } from "../lib/bookings-api";
 import { MAX_DAYS_AHEAD, startTimes, STRIP_DAYS } from "../lib/booking-times";
 import { addDays, dayKeyInZone } from "../lib/dates";

@@ -7,7 +7,7 @@ export default function Index() {
   const { status, user } = useSession();
   const { theme, styles } = useStyles(createStyles);
 
-  if (status === "loading") {
+  if (status === "loading" || status === "unreachable") {
     return (
       <View style={styles.container}>
         <ActivityIndicator color={theme.color.accent} />

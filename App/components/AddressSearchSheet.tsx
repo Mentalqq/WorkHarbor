@@ -1,5 +1,5 @@
 import { FlatList, Modal, Pressable, StyleSheet, Text } from "react-native";
-import type { AddressSearchResult } from "../lib/api";
+import type { AddressSearchResult } from "../lib/location-types";
 import { useTranslation } from "../lib/language";
 import { radius, space, typography, useStyles, type Theme } from "../lib/theme";
 import { DirectionView } from "./DirectionView";

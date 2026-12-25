@@ -22,7 +22,8 @@ export type Palette = {
   disabledText: string;
   cardIconBg: string;
   selectedIconBg: string;
-  selectedBg: string;
+  // The fill for `onAccent` text: `accent` is too pale for it in light mode.
+  accentFill: string;
   badgeBg: string;
   knob: string;
   knobOff: string;
@@ -38,10 +39,10 @@ const light: Palette = {
   border: "#e7e4e0",
   ink: "#131319",
   muted: "#54555b",
-  placeholder: "#797a80",
+  placeholder: "#6b6c72",
   accent: "#6f7dd9",
-  accentPressed: "#4449c6",
-  accentText: "#6f7dd9",
+  accentPressed: "#383da8",
+  accentText: "#4449c6",
   onAccent: "#ffffff",
   tint: "#eef1ff",
   tintText: "#33379b",
@@ -53,7 +54,7 @@ const light: Palette = {
   disabledText: "#393a40",
   cardIconBg: "#ffffff",
   selectedIconBg: "rgba(255,255,255,0.2)",
-  selectedBg: "#4449c6",
+  accentFill: "#4449c6",
   badgeBg: "#ffffff",
   knob: "#ffffff",
   knobOff: "#ffffff",
@@ -84,7 +85,7 @@ const dark: Palette = {
   disabledText: "#bcbdc4",
   cardIconBg: "#0a0b10",
   selectedIconBg: "rgba(21,18,15,0.18)",
-  selectedBg: "#454ead",
+  accentFill: "#454ead",
   badgeBg: "#ffffff",
   knob: "#1e1f27",
   knobOff: "#9d9ea5",

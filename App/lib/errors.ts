@@ -1,4 +1,4 @@
-import { ApiError } from "./api";
+import { ApiError } from "./http";
 import { ConfigError } from "./config";
 import type { Translate } from "./i18n";
 

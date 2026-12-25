@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, type CountryResponse } from "../lib/api";
+import { locationsApi } from "../lib/locations-api";
+import type { CountryResponse } from "../lib/location-types";
 
 type CountriesState = { status: "loading" } | { status: "error" } | { status: "ready"; countries: CountryResponse[] };
 
@@ -9,7 +10,7 @@ export function useCountries() {
 
   useEffect(() => {
     let cancelled = false;
-    api
+    locationsApi
       .getCountries()
       .then((countries) => {
         if (!cancelled) setState(countries.length > 0 ? { status: "ready", countries } : { status: "error" });

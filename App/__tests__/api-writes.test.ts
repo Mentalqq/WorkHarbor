@@ -1,13 +1,14 @@
 import { deferred } from "../test-support/deferred";
 import { session, user } from "../test-support/fixtures";
 
-jest.mock("../lib/config", () => ({ ...jest.requireActual("../lib/config"), apiUrl: "http://api.test" }));
+jest.mock("../lib/config", () => ({ ...jest.requireActual("../lib/config"), apiUrl: "http://accountApi.test" }));
 jest.mock("../lib/token-storage", () => ({
   tokenStorage: { save: jest.fn(), load: jest.fn(), clear: jest.fn() },
 }));
 jest.mock("../lib/upload-part", () => ({ uploadPart: () => new Blob(["photo"]) }));
 
-let apiModule: typeof import("../lib/api");
+let sessionModule: typeof import("../lib/token-session");
+let accountApi: typeof import("../lib/account-api").accountApi;
 let filesModule: typeof import("../lib/files-api");
 
 function reply(status: number, body: unknown): Response {
@@ -18,9 +19,10 @@ const flush = () => new Promise<void>((resolve) => setImmediate(() => resolve())
 
 beforeEach(async () => {
   jest.resetModules();
-  apiModule = jest.requireActual<typeof import("../lib/api")>("../lib/api");
+  sessionModule = jest.requireActual<typeof import("../lib/token-session")>("../lib/token-session");
+  accountApi = jest.requireActual<typeof import("../lib/account-api")>("../lib/account-api").accountApi;
   filesModule = jest.requireActual<typeof import("../lib/files-api")>("../lib/files-api");
-  await apiModule.storeSession(session("old"));
+  await sessionModule.storeSession(session("old"));
 });
 
 it("sends a photo as multipart and repeats it after refreshing an expired token", async () => {
@@ -49,8 +51,8 @@ it("writes the account one request at a time, so sign-up cannot collide with its
     .mockImplementationOnce(() => first.promise)
     .mockImplementation(async () => reply(200, user));
 
-  const name = apiModule.api.updateProfile("Test User");
-  const language = apiModule.api.updateLanguage("ar");
+  const name = accountApi.updateProfile("Test User");
+  const language = accountApi.updateLanguage("ar");
   await flush();
   expect(fetch).toHaveBeenCalledTimes(1);
 
@@ -58,7 +60,7 @@ it("writes the account one request at a time, so sign-up cannot collide with its
   await expect(name).rejects.toMatchObject({ status: 409 });
   await expect(language).resolves.toEqual(user);
   expect(fetch.mock.calls.map(([input]) => String(input))).toEqual([
-    "http://api.test/api/users/me/profile",
-    "http://api.test/api/users/me/language",
+    "http://accountApi.test/api/users/me/profile",
+    "http://accountApi.test/api/users/me/language",
   ]);
 });

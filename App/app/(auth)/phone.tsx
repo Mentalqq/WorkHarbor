@@ -7,7 +7,7 @@ import { PhoneField } from "../../components/PhoneField";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { StepScreen } from "../../components/StepScreen";
 import { TextField } from "../../components/TextField";
-import { api } from "../../lib/api";
+import { accountApi } from "../../lib/account-api";
 import { resolveFormError } from "../../lib/errors";
 import { useTranslation } from "../../lib/language";
 import { composePhone } from "../../lib/phone";
@@ -42,7 +42,7 @@ export default function PhoneStep() {
 
     setSubmitting(true);
     try {
-      await api.requestOtp(phone);
+      await accountApi.requestOtp(phone);
       router.push({
         pathname: "/(auth)/verify",
         params: { fullName: trimmedName, dial: country.dial, national: number },

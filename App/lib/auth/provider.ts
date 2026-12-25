@@ -1,4 +1,4 @@
-import type { ExternalProviderName } from "../api";
+import type { ExternalProviderName } from "../account-types";
 
 export interface ExternalAuthProvider {
   provider: ExternalProviderName;

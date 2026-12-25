@@ -1,4 +1,5 @@
-import type { CurrentUserResponse, LocationResponse } from "../lib/api";
+import type { CurrentUserResponse } from "../lib/account-types";
+import type { LocationResponse } from "../lib/location-types";
 import { destinationFor, registrationStep, routes } from "../lib/session";
 import { user } from "../test-support/fixtures";
 

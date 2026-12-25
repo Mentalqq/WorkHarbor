@@ -1,4 +1,4 @@
-import { authorized } from "./api";
+import { authorized } from "./token-session";
 
 export type Weekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
 export type PaymentMethod = "cash" | "directtransfer" | "inapp";

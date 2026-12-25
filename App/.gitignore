@@ -1,6 +1,7 @@
 node_modules
 .expo
 dist
+coverage
 .env
 expo-env.d.ts
 lib/map-runtime/*.generated.ts

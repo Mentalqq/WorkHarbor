@@ -1,4 +1,4 @@
-import { api } from "../lib/api";
+import { accountApi } from "../lib/account-api";
 import { bookingsApi } from "../lib/bookings-api";
 import { startTimes } from "../lib/booking-times";
 import { conversationsApi } from "../lib/conversations-api";
@@ -7,7 +7,7 @@ import { notificationsApi } from "../lib/notifications-api";
 import { noFilters, searchApi } from "../lib/search-api";
 import { specialistApi } from "../lib/specialist-api";
 
-jest.mock("../lib/config", () => ({ ...jest.requireActual("../lib/config"), apiUrl: "http://api.test" }));
+jest.mock("../lib/config", () => ({ ...jest.requireActual("../lib/config"), apiUrl: "http://accountApi.test" }));
 
 let fetch: jest.SpyInstance<ReturnType<typeof globalThis.fetch>, Parameters<typeof globalThis.fetch>>;
 
@@ -19,7 +19,7 @@ beforeEach(() => {
 
 const sent = () => {
   const [url, init] = fetch.mock.calls.at(-1) ?? [];
-  return [init?.method, String(url).replace("http://api.test", ""), init?.body];
+  return [init?.method, String(url).replace("http://accountApi.test", ""), init?.body];
 };
 
 it("writes weekly hours as HH:mm", async () => {
@@ -51,7 +51,7 @@ it.each([
   ["send", () => conversationsApi.send("b1", "c1", "hi"), "POST", "/api/conversations/b1/messages", '{"clientMessageId":"c1","body":"hi"}'],
   ["read", () => conversationsApi.markRead("b1", 7), "PUT", "/api/conversations/b1/read", '{"sequence":7}'],
   ["payments", () => specialistApi.setPaymentMethods(["cash", "directtransfer"]), "PUT", "/api/specialists/me/payment-methods", '{"methods":["cash","directtransfer"]}'],
-  ["role", () => api.updateRole("client"), "PUT", "/api/users/me/role", '{"role":"client"}'],
+  ["role", () => accountApi.updateRole("client"), "PUT", "/api/users/me/role", '{"role":"client"}'],
   ["visibility", () => specialistApi.setVisibility(true), "PUT", "/api/specialists/me/visibility", '{"isHidden":true}'],
 ])("writes the %s request as the server reads it", async (_name, call, method, path, body) => {
   await call();

@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { useSaveToggle } from "../hooks/use-save-toggle";
-import { ApiError } from "../lib/api";
+import { ApiError } from "../lib/http";
 import { searchApi } from "../lib/search-api";
 
 it("shows the new value at once and puts the old one back when the server refuses", async () => {

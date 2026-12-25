@@ -5,7 +5,8 @@ import { Heading } from "../../components/Heading";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { RoleCards } from "../../components/RoleCards";
 import { StepScreen } from "../../components/StepScreen";
-import { api, type Role } from "../../lib/api";
+import { accountApi } from "../../lib/account-api";
+import type { Role } from "../../lib/account-types";
 import { brand } from "../../lib/brand";
 import { resolveFormError } from "../../lib/errors";
 import { useTranslation } from "../../lib/language";
@@ -25,7 +26,7 @@ export default function RoleStep() {
     setSaving(true);
     setError(null);
     try {
-      const updated = await api.updateRole(role);
+      const updated = await accountApi.updateRole(role);
       updateUser(updated);
       router.replace(destinationFor(updated));
     } catch (failure) {

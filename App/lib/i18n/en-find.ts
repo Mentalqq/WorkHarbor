@@ -75,6 +75,7 @@ export const findEn = {
   "booking.status.cancelledbyclient": "Cancelled by the client",
   "booking.status.cancelledbyspecialist": "Cancelled by the specialist",
   "booking.status.expired": "Expired",
+  "booking.status.notstarted": "Not started",
   "booking.service": "Service",
   "booking.price": "Price",
   "booking.time": "Time",
@@ -94,6 +95,7 @@ export const findEn = {
   "booking.action.cancel": "Cancel job",
   "booking.action.start": "Start job",
   "booking.action.complete": "Complete job",
+  "booking.startHint": "You can start from 2 hours before the job, when no other job is in progress.",
 
   "confirm.withdraw.title": "Withdraw this request?",
   "confirm.withdraw.message": "It's free: nothing has been agreed yet.",

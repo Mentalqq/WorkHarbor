@@ -17,6 +17,10 @@ describe("phone", () => {
     expect(composePhone("+380", "1234567890123")).toBeNull();
   });
 
+  it.each(["", "000", "abc"])("rejects a dial code with no number (%j)", (input) => {
+    expect(composePhone("+20", input)).toBeNull();
+  });
+
   it("rejects input without a dial code", () => {
     expect(composePhone("", "101234567")).toBeNull();
   });

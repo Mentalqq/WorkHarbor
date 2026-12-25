@@ -9,7 +9,7 @@ import { Icon } from "../../components/Icon";
 import { LanguagePill } from "../../components/LanguagePill";
 import { ProviderButton, type ProviderButtonState } from "../../components/ProviderButton";
 import { AppleMark, GoogleMark } from "../../components/ProviderMarks";
-import type { ExternalProviderName } from "../../lib/api";
+import type { ExternalProviderName } from "../../lib/account-types";
 import { resolveFormError } from "../../lib/errors";
 import { useTranslation } from "../../lib/language";
 import { destinationFor, useSession } from "../../lib/session";

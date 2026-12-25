@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { FlatList, KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useChat } from "../../hooks/use-chat";
-import { ApiError } from "../../lib/api";
+import { ApiError } from "../../lib/http";
 import { formatSentAt } from "../../lib/dates";
 import { errorMessage } from "../../lib/errors";
 import { useTranslation } from "../../lib/language";

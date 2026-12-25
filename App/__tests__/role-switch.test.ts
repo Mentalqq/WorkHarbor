@@ -1,4 +1,5 @@
-import { api, ApiError } from "../lib/api";
+import { accountApi } from "../lib/account-api";
+import { ApiError } from "../lib/http";
 import { hideThenBecomeClient, isListedInSearch } from "../lib/role-switch";
 import { specialistApi } from "../lib/specialist-api";
 import { user } from "../test-support/fixtures";
@@ -10,7 +11,7 @@ it("hides the profile before it changes the role", async () => {
     calls.push("hide");
     return profile({ isHidden: true });
   });
-  jest.spyOn(api, "updateRole").mockImplementation(async () => {
+  jest.spyOn(accountApi, "updateRole").mockImplementation(async () => {
     calls.push("role");
     return user;
   });
@@ -22,7 +23,7 @@ it("hides the profile before it changes the role", async () => {
 
 it("keeps the role when hiding fails", async () => {
   jest.spyOn(specialistApi, "setVisibility").mockRejectedValue(new ApiError(0, "offline", {}));
-  const updateRole = jest.spyOn(api, "updateRole");
+  const updateRole = jest.spyOn(accountApi, "updateRole");
 
   await expect(hideThenBecomeClient()).rejects.toThrow("offline");
 

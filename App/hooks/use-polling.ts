@@ -2,10 +2,12 @@ import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import { AppState } from "react-native";
 
-// Runs `task` at once and then every `intervalMs` after it finishes, only while focused and in the foreground.
-export function usePolling(task: () => Promise<void>, intervalMs: number) {
+// Runs `task` every `intervalMs` after it finishes, only while focused and in the foreground; `null` turns it off.
+export function usePolling(task: () => Promise<void>, intervalMs: number | null, runAtOnce = true) {
   useFocusEffect(
     useCallback(() => {
+      if (intervalMs === null) return undefined;
+      const delay = intervalMs;
       let stopped = false;
       let running = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -17,7 +19,7 @@ export function usePolling(task: () => Promise<void>, intervalMs: number) {
         running = true;
         await task().catch(() => undefined);
         running = false;
-        if (!stopped && active) timer = setTimeout(() => void run(), intervalMs);
+        if (!stopped && active) timer = setTimeout(() => void run(), delay);
       }
 
       const subscription = AppState.addEventListener("change", (next) => {
@@ -25,13 +27,14 @@ export function usePolling(task: () => Promise<void>, intervalMs: number) {
         if (active) void run();
         else clearTimeout(timer);
       });
-      void run();
+      if (runAtOnce) void run();
+      else timer = setTimeout(() => void run(), delay);
 
       return () => {
         stopped = true;
         clearTimeout(timer);
         subscription.remove();
       };
-    }, [task, intervalMs]),
+    }, [task, intervalMs, runAtOnce]),
   );
 }

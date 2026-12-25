@@ -48,7 +48,7 @@ function createStyles(theme: Theme) {
   return StyleSheet.create({
     column: { flex: 1, minWidth: 0, height: size.timeList, borderRadius: radius.control, backgroundColor: color.surface },
     option: { height: size.timeOption, alignItems: "center", justifyContent: "center", borderRadius: radius.control },
-    optionSelected: { backgroundColor: color.accent },
+    optionSelected: { backgroundColor: color.accentFill },
     text: { ...typography.input, color: color.ink },
     textSelected: { color: color.onAccent },
   });

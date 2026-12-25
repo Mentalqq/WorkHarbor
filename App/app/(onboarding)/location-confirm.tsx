@@ -9,7 +9,8 @@ import { PrimaryButton } from "../../components/PrimaryButton";
 import { StepScreen } from "../../components/StepScreen";
 import { TextField } from "../../components/TextField";
 import { ToggleRow } from "../../components/ToggleRow";
-import { api } from "../../lib/api";
+import { accountApi } from "../../lib/account-api";
+import { locationsApi } from "../../lib/locations-api";
 import { resolveFormError } from "../../lib/errors";
 import { useTranslation } from "../../lib/language";
 import { decodeDraft } from "../../lib/location-draft";
@@ -51,7 +52,7 @@ export default function LocationConfirmStep() {
     setSaving(true);
     try {
       if (!draft.isCityMatched) {
-        await api
+        await locationsApi
           .suggestCity({
             countryCode: draft.countryCode,
             name: draft.cityName,
@@ -60,7 +61,7 @@ export default function LocationConfirmStep() {
           })
           .catch(() => undefined);
       }
-      const updated = await api.updateLocation({
+      const updated = await accountApi.updateLocation({
         countryCode: draft.countryCode,
         city: draft.cityName,
         region: draft.regionName,

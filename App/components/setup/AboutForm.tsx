@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useAction } from "../../hooks/use-action";
 import { useSetupFlow } from "../../hooks/use-setup-flow";
-import { api, ApiError } from "../../lib/api";
+import { accountApi } from "../../lib/account-api";
+import { ApiError } from "../../lib/http";
 import { errorMessage } from "../../lib/errors";
 import { filesApi } from "../../lib/files-api";
 import { useTranslation } from "../../lib/language";
@@ -54,7 +55,7 @@ export function AboutForm({ profile }: { profile: SpecialistProfile }) {
       const photo = await pickPhoto(true);
       if (!photo) return;
       const { fileId } = await filesApi.uploadPhoto("profilePhoto", photo);
-      updateUser(await api.setPhoto(fileId));
+      updateUser(await accountApi.setPhoto(fileId));
       await refresh();
     });
   }
@@ -79,7 +80,7 @@ export function AboutForm({ profile }: { profile: SpecialistProfile }) {
     setAttempted(true);
     if ((asksName && !trimmedName) || trimmedBio.length < MIN_BIO_LENGTH) return;
     void saving.run(async () => {
-      if (asksName && trimmedName !== user?.fullName) updateUser(await api.updateProfile(trimmedName));
+      if (asksName && trimmedName !== user?.fullName) updateUser(await accountApi.updateProfile(trimmedName));
       await specialistApi.setDescription(trimmedBio);
       await refresh();
       flow.done();

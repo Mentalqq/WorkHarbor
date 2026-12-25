@@ -49,7 +49,7 @@ function createStyles(theme: Theme) {
       borderRadius: radius.control,
       backgroundColor: color.surface,
     },
-    daySelected: { backgroundColor: color.accent },
+    daySelected: { backgroundColor: color.accentFill },
     weekday: { ...typography.footnote, color: color.muted },
     date: { ...typography.bodyBold, color: color.ink },
     full: { color: color.placeholder },

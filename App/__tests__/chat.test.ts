@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { useChat } from "../hooks/use-chat";
-import { ApiError } from "../lib/api";
+import { ApiError } from "../lib/http";
 import { conversationsApi, type Message } from "../lib/conversations-api";
 
 let mockFocused = true;

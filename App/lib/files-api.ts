@@ -1,4 +1,4 @@
-import { authorized, authorizedSource } from "./api";
+import { authorized, authorizedSource } from "./token-session";
 import { uploadPart } from "./upload-part";
 
 export type PhotoPurpose = "profilePhoto" | "workPhoto";

@@ -1,4 +1,4 @@
-import type { ExternalProviderName } from "../api";
+import type { ExternalProviderName } from "../account-types";
 import { authMode, ConfigError } from "../config";
 import { createMockProvider } from "./mock-provider";
 import type { ExternalAuthProvider } from "./provider";
