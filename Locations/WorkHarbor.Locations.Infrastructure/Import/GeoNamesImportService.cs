@@ -7,10 +7,10 @@ using WorkHarbor.Locations.Infrastructure.Persistence;
 
 namespace WorkHarbor.Locations.Infrastructure.Import;
 
-// Attribution: location data (c) GeoNames.org, CC BY 4.0 - free for commercial use with attribution (showing it is a UI task).
+// GeoNames data is CC BY 4.0, which requires visible credit: see App/components/CityCredit.tsx.
 public sealed class GeoNamesImportService
 {
-    private const string BaseUrl = "http://download.geonames.org/export/dump/";
+    private const string BaseUrl = "https://download.geonames.org/export/dump/";
     private const string Admin1FileName = "admin1CodesASCII.txt";
     private const int BatchSize = 2000;
 
@@ -37,6 +37,9 @@ public sealed class GeoNamesImportService
         _db.ChangeTracker.AutoDetectChangesEnabled = false;
         try
         {
+            // All or nothing: GeoNamesSeedHostedService skips once any country exists.
+            await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
+
             var countries = await ImportCountriesAsync(cancellationToken);
             var regions = await ImportRegionsAsync(countries, cancellationToken);
 
@@ -45,6 +48,8 @@ public sealed class GeoNamesImportService
                 var imported = await ImportCitiesAsync(source, regions, cancellationToken);
                 _logger.LogInformation("Imported {Count} cities for {Country}", imported, source.Name);
             }
+
+            await transaction.CommitAsync(cancellationToken);
         }
         finally
         {
