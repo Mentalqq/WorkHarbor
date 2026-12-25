@@ -1,40 +1,67 @@
 # WorkHarbor
 
-.NET modular monolith backend (module: Identity) plus the Expo client in `App/`.
+A marketplace app where people find local tradespeople, such as plumbers, electricians and cleaners. Specialists publish a
+profile with services, prices and working hours.
 
-## Run the API
+The project has a .NET 10 API and a React Native app, and it is built with AI agents under written rules:
+[how that works](docs/ai-workflow.md).
 
-Needs PostgreSQL on `localhost:5432` (user `postgres`, dev-only password in `Host/WorkHarbor.Host/appsettings.Development.json`), e.g. the `airoot-postgres` Docker container: `docker start airoot-postgres`.
+<p>
+  <img src="docs/images/sign-in.jpg" width="230" alt="Sign-in screen with Google, Apple and phone options">
+  <img src="docs/images/location.jpg" width="230" alt="Choosing an address on a map of Cairo">
+  <img src="docs/images/confirm-address.jpg" width="230" alt="Confirming the address, with a privacy switch">
+</p>
+
+## Status
+
+In development, not released.
+
+| Area | API | App |
+|---|---|---|
+| Sign-in by phone code, Google or Apple (mocked in Development) | Done | Done |
+| Role, map-based address, English and Arabic | Done | Done |
+| Specialist setup: trades, services, prices, hours, photos, publishing | Done | Not started |
+| Notification preferences | Done | Not started |
+| Search, booking, chat, payments | Not started | Not started |
+
+## Worth a look
+
+- **Module boundaries are tested.** Five modules, each with its own database, talk only through small contract projects.
+  [Architecture tests](Common/Test/Unit/WorkHarbor.Architecture.Tests) fail if that is broken.
+- **Sessions can be revoked.** Refresh tokens are stored as hashes and rotated on every use. Replaying an old one ends the
+  whole session family.
+- **Working hours survive clock changes.** They are stored as local time with a time zone, including night shifts.
+- **Uploads are not trusted.** Photos are checked by signature, limited by size and pixel count, then re-encoded.
+
+More: [architecture](docs/architecture.md) and [decisions with their costs](docs/decisions.md).
+
+## Stack
+
+| Part | Uses |
+|---|---|
+| API | .NET 10, ASP.NET Core, EF Core, PostgreSQL 17, FluentValidation, Serilog |
+| App | React Native, Expo 57, TypeScript, MapLibre |
+| Tests | xUnit, NSubstitute, NetArchTest |
+
+## Run it
+
+You need the .NET 10 SDK and Docker. The first start downloads city data, so it also needs internet access.
 
 ```
+docker compose up -d
 dotnet run --project Host/WorkHarbor.Host
 ```
 
-- Listens on `http://0.0.0.0:5213` (reachable from a phone on the LAN); environment `Development`.
-- Swagger UI: `http://localhost:5213/swagger` (Development only). Health: `/health`.
-- One database per module (`workharbor_identity`, `workharbor_locations`, `workharbor_specialists`, `workharbor_files`, `workharbor_notifications`) is created and migrated on startup (Development only), each with its own schema and `__ef_migrations_history` table; a model change without a new migration fails startup with the `dotnet ef migrations add` command to run.
+Open `http://localhost:5213/swagger`. Databases are created and migrated automatically. To sign in, request a code for any
+phone number and enter `123456`.
 
-## Development sign-in
+To run the mobile app, manage test data or add a migration, see [RUNNING.md](RUNNING.md).
 
-- Phone OTP: any E.164 number; the code is always `123456` (`Otp:FixedCode`), and is also written to the host log.
-- Google / Apple: id token `mock:<subject>:<email>:<fullName>`, e.g. `mock:g-1:ann@example.com:Ann Lee`.
-- The LocalTest providers (`Auth/LocalTest/`) are registered only in Development; elsewhere the host refuses to start until real providers are registered (`RealProvidersGuardHostedService`).
-
-## Build and test
+## Test it
 
 ```
-dotnet build WorkHarbor.slnx
 dotnet test WorkHarbor.slnx
+cd App && npm ci && npm run typecheck
 ```
 
-Unit tests only: no integration tests, no test databases. Infrastructure and the API are verified by running the host and calling it.
-
-## Migrations
-
-```
-dotnet tool restore
-dotnet ef migrations add <Name> --context IdentityModuleDbContext --project Identity/WorkHarbor.Identity.Infrastructure --startup-project Host/WorkHarbor.Host --output-dir Persistence/Migrations
-dotnet ef migrations script --context IdentityModuleDbContext --project Identity/WorkHarbor.Identity.Infrastructure --startup-project Host/WorkHarbor.Host
-```
-
-The same pair works for `LocationsModuleDbContext`, `SpecialistsModuleDbContext`, `FilesModuleDbContext` and `NotificationsModuleDbContext` in their own modules. `script` prints the SQL a migration would run without connecting to a database. Tables, columns, keys and indexes are lowercase snake_case (`identity.auth_credentials`, `created_at`, `ux_auth_credentials_provider_external_subject`) via `UseModuleNpgsql`; give an index its name with a lowercase `ux_`/`ix_` `HasDatabaseName`.
+There are 609 unit and architecture tests. The app has a typecheck but no tests yet.
