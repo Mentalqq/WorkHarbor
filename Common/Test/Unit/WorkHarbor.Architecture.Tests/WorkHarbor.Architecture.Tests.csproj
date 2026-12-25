@@ -39,6 +39,7 @@
     <ProjectReference Include="..\..\..\..\Notifications\WorkHarbor.Notifications.Infrastructure\WorkHarbor.Notifications.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Api\WorkHarbor.Specialists.Api.csproj" />
     <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Application\WorkHarbor.Specialists.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Contracts\WorkHarbor.Specialists.Contracts.csproj" />
     <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Domain\WorkHarbor.Specialists.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Infrastructure\WorkHarbor.Specialists.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\WorkHarbor.SharedKernel.AspNetCore\WorkHarbor.SharedKernel.AspNetCore.csproj" />

@@ -46,6 +46,7 @@ public sealed record SpecialistProfile(
                 .ToList(),
             contents.PaymentMethods,
             new ProfileSteps(
+                Name: fullName is not null,
                 Description: profile.Bio is not null && contents.AccountHasPhoto,
                 Services: contents.Services.Count > 0,
                 Availability: contents.Windows.Count > 0,

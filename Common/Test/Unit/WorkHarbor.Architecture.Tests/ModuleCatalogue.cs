@@ -19,6 +19,7 @@ using WorkHarbor.Notifications.Domain.Entities;
 using WorkHarbor.Notifications.Infrastructure.Persistence;
 using WorkHarbor.Specialists.Api;
 using WorkHarbor.Specialists.Application.Profiles;
+using WorkHarbor.Specialists.Contracts;
 using WorkHarbor.Specialists.Domain.Entities;
 using WorkHarbor.Specialists.Infrastructure.Persistence;
 
@@ -46,7 +47,7 @@ internal static class ModuleCatalogue
             typeof(SpecialistProfileService).Assembly,
             typeof(SpecialistsModuleDbContext).Assembly,
             typeof(SpecialistsController).Assembly,
-            Contracts: null),
+            typeof(ISpecialistLookup).Assembly),
         new("Files",
             typeof(PublicPhotoEntity).Assembly,
             typeof(FileStorage).Assembly,

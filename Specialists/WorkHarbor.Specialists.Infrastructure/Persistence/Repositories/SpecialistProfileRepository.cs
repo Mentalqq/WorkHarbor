@@ -13,6 +13,9 @@ public sealed class SpecialistProfileRepository : ISpecialistProfileRepository
         _db = db;
     }
 
+    public Task<SpecialistProfileEntity?> FindByIdAsync(Guid specialistProfileId, CancellationToken cancellationToken) =>
+        _db.SpecialistProfiles.AsNoTracking().SingleOrDefaultAsync(p => p.Id == specialistProfileId, cancellationToken);
+
     public Task<SpecialistProfileEntity?> FindByUserIdAsync(Guid userId, CancellationToken cancellationToken) =>
         _db.SpecialistProfiles.AsNoTracking().SingleOrDefaultAsync(p => p.UserId == userId, cancellationToken);
 

@@ -191,6 +191,20 @@ public class SpecialistProfileServiceTests
     }
 
     [Fact]
+    public async Task PublishAsync_AccountWithoutAName_NameIsMissingAndNothingIsSaved()
+    {
+        GivenProfileWith(bio: true, accountPhoto: true, service: true, paymentMethod: true);
+        _accounts.FindAsync(_userId, Arg.Any<CancellationToken>())
+            .Returns(new AccountLookupResult(_userId, FullName: null, IsSpecialist: true, HasPhoto: true));
+
+        var exception = await Assert.ThrowsAsync<ProfileIncompleteException>(
+            () => _sut.PublishAsync(_userId, CancellationToken.None));
+
+        Assert.Equal(["name"], exception.MissingSteps);
+        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task PublishAsync_HiddenLiveProfile_StaysLiveAndHidden()
     {
         var entity = GivenProfileWith(bio: true, accountPhoto: true, service: true, paymentMethod: true);

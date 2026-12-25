@@ -60,6 +60,7 @@
   <Folder Name="/Specialists/">
     <Project Path="Specialists/WorkHarbor.Specialists.Api/WorkHarbor.Specialists.Api.csproj" />
     <Project Path="Specialists/WorkHarbor.Specialists.Application/WorkHarbor.Specialists.Application.csproj" />
+    <Project Path="Specialists/WorkHarbor.Specialists.Contracts/WorkHarbor.Specialists.Contracts.csproj" />
     <Project Path="Specialists/WorkHarbor.Specialists.Domain/WorkHarbor.Specialists.Domain.csproj" />
     <Project Path="Specialists/WorkHarbor.Specialists.Infrastructure/WorkHarbor.Specialists.Infrastructure.csproj" />
   </Folder>

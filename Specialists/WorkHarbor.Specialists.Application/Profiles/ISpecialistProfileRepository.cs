@@ -4,6 +4,8 @@ namespace WorkHarbor.Specialists.Application.Profiles;
 
 public interface ISpecialistProfileRepository
 {
+    Task<SpecialistProfileEntity?> FindByIdAsync(Guid specialistProfileId, CancellationToken cancellationToken);
+
     Task<SpecialistProfileEntity?> FindByUserIdAsync(Guid userId, CancellationToken cancellationToken);
 
     Task<SpecialistProfileEntity?> FindByUserIdForUpdateAsync(Guid userId, CancellationToken cancellationToken);

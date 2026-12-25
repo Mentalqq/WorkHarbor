@@ -5,6 +5,13 @@ namespace WorkHarbor.Specialists.Domain.Availability;
 // Working hours are stored as local wall-clock time; UTC instants exist only here, per concrete date.
 public static class AvailabilityConverter
 {
+    // [local midnight, next local midnight): 23 or 25 hours long on a DST change.
+    public static UtcInterval LocalDay(DateOnly date, string timeZoneId) =>
+        Interval(
+            TimeZoneInfo.FindSystemTimeZoneById(timeZoneId),
+            date.ToDateTime(TimeOnly.MinValue),
+            date.AddDays(1).ToDateTime(TimeOnly.MinValue));
+
     // A window starting on the date is returned whole (it may end next morning); the previous day's overnight windows contribute their spill-over from midnight.
     public static IReadOnlyList<UtcInterval> ToUtcIntervals(
         DateOnly date, string timeZoneId, IEnumerable<AvailabilityWindowEntity> windows)
