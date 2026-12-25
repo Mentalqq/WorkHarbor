@@ -26,7 +26,7 @@ In development, not released.
 
 ## Worth a look
 
-- **Module boundaries are tested.** Five modules, each with its own database, talk only through small contract projects.
+- **Module boundaries are tested.** Seven modules, each with its own database, talk only through small contract projects.
   [Architecture tests](Common/Test/Unit/WorkHarbor.Architecture.Tests) fail if that is broken.
 - **Sessions can be revoked.** Refresh tokens are stored as hashes and rotated on every use. Replaying an old one ends the
   whole session family.

@@ -1,3 +1,8 @@
+using WorkHarbor.Bookings.Api;
+using WorkHarbor.Bookings.Application.Bookings;
+using WorkHarbor.Bookings.Contracts;
+using WorkHarbor.Bookings.Domain.Entities;
+using WorkHarbor.Bookings.Infrastructure.Persistence;
 using WorkHarbor.Files.Api;
 using WorkHarbor.Files.Application.Photos;
 using WorkHarbor.Files.Contracts;
@@ -13,6 +18,10 @@ using WorkHarbor.Locations.Application.Search;
 using WorkHarbor.Locations.Contracts;
 using WorkHarbor.Locations.Domain.Entities;
 using WorkHarbor.Locations.Infrastructure.Persistence;
+using WorkHarbor.Messages.Api;
+using WorkHarbor.Messages.Application.Conversations;
+using WorkHarbor.Messages.Domain.Entities;
+using WorkHarbor.Messages.Infrastructure.Persistence;
 using WorkHarbor.Notifications.Api;
 using WorkHarbor.Notifications.Application.Preferences;
 using WorkHarbor.Notifications.Domain.Entities;
@@ -59,6 +68,18 @@ internal static class ModuleCatalogue
             typeof(NotificationPreferenceService).Assembly,
             typeof(NotificationsModuleDbContext).Assembly,
             typeof(NotificationPreferencesController).Assembly,
+            Contracts: null),
+        new("Bookings",
+            typeof(BookingEntity).Assembly,
+            typeof(BookingCreationService).Assembly,
+            typeof(BookingsModuleDbContext).Assembly,
+            typeof(BookingsController).Assembly,
+            typeof(IBookingLookup).Assembly),
+        new("Messages",
+            typeof(ConversationEntity).Assembly,
+            typeof(MessageSendingService).Assembly,
+            typeof(MessagesModuleDbContext).Assembly,
+            typeof(ConversationsController).Assembly,
             Contracts: null),
     ];
 

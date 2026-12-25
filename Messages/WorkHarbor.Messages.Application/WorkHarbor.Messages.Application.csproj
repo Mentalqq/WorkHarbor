@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Bookings\WorkHarbor.Bookings.Contracts\WorkHarbor.Bookings.Contracts.csproj" />
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Identity\WorkHarbor.Identity.Contracts\WorkHarbor.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Messages.Domain\WorkHarbor.Messages.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.10" />
+  </ItemGroup>
+
+</Project>

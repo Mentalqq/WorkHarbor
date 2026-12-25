@@ -18,6 +18,11 @@
 
   <!-- The one place a Common/ project may reference modules: guarding their boundaries requires loading their assemblies. -->
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Api\WorkHarbor.Bookings.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Application\WorkHarbor.Bookings.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Contracts\WorkHarbor.Bookings.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Domain\WorkHarbor.Bookings.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Infrastructure\WorkHarbor.Bookings.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\..\Files\WorkHarbor.Files.Api\WorkHarbor.Files.Api.csproj" />
     <ProjectReference Include="..\..\..\..\Files\WorkHarbor.Files.Application\WorkHarbor.Files.Application.csproj" />
     <ProjectReference Include="..\..\..\..\Files\WorkHarbor.Files.Contracts\WorkHarbor.Files.Contracts.csproj" />
@@ -33,6 +38,10 @@
     <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Contracts\WorkHarbor.Locations.Contracts.csproj" />
     <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Domain\WorkHarbor.Locations.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Infrastructure\WorkHarbor.Locations.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\Messages\WorkHarbor.Messages.Api\WorkHarbor.Messages.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Messages\WorkHarbor.Messages.Application\WorkHarbor.Messages.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Messages\WorkHarbor.Messages.Domain\WorkHarbor.Messages.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Messages\WorkHarbor.Messages.Infrastructure\WorkHarbor.Messages.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\..\Notifications\WorkHarbor.Notifications.Api\WorkHarbor.Notifications.Api.csproj" />
     <ProjectReference Include="..\..\..\..\Notifications\WorkHarbor.Notifications.Application\WorkHarbor.Notifications.Application.csproj" />
     <ProjectReference Include="..\..\..\..\Notifications\WorkHarbor.Notifications.Domain\WorkHarbor.Notifications.Domain.csproj" />

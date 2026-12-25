@@ -9,6 +9,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
     <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel.AspNetCore\WorkHarbor.SharedKernel.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\Bookings\WorkHarbor.Bookings.Api\WorkHarbor.Bookings.Api.csproj" />
+    <ProjectReference Include="..\..\Bookings\WorkHarbor.Bookings.Application\WorkHarbor.Bookings.Application.csproj" />
+    <ProjectReference Include="..\..\Bookings\WorkHarbor.Bookings.Infrastructure\WorkHarbor.Bookings.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Files\WorkHarbor.Files.Api\WorkHarbor.Files.Api.csproj" />
     <ProjectReference Include="..\..\Files\WorkHarbor.Files.Application\WorkHarbor.Files.Application.csproj" />
     <ProjectReference Include="..\..\Files\WorkHarbor.Files.Infrastructure\WorkHarbor.Files.Infrastructure.csproj" />
@@ -18,6 +21,9 @@
     <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Api\WorkHarbor.Locations.Api.csproj" />
     <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Application\WorkHarbor.Locations.Application.csproj" />
     <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Infrastructure\WorkHarbor.Locations.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Messages\WorkHarbor.Messages.Api\WorkHarbor.Messages.Api.csproj" />
+    <ProjectReference Include="..\..\Messages\WorkHarbor.Messages.Application\WorkHarbor.Messages.Application.csproj" />
+    <ProjectReference Include="..\..\Messages\WorkHarbor.Messages.Infrastructure\WorkHarbor.Messages.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Notifications\WorkHarbor.Notifications.Api\WorkHarbor.Notifications.Api.csproj" />
     <ProjectReference Include="..\..\Notifications\WorkHarbor.Notifications.Application\WorkHarbor.Notifications.Application.csproj" />
     <ProjectReference Include="..\..\Notifications\WorkHarbor.Notifications.Infrastructure\WorkHarbor.Notifications.Infrastructure.csproj" />

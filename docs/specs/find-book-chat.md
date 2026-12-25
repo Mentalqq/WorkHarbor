@@ -72,8 +72,8 @@ One `BookingEntity`, statuses from T5: `Held`, `Confirmed`, `InProgress`, `Done`
 - **Two bookings can never overlap.** The service checks, and a PostgreSQL exclusion constraint on the specialist and the
   time range decides races. Losing a race is a 409.
 - Accepting may not overlap another blocking booking. Only one job can be in progress per specialist.
-- A client can have at most 5 open holds. Nobody can book themselves. Start: in the future, at most 60 days ahead, whole
-  minutes.
+- A client can have at most 5 open holds, parallel requests included. Nobody can book themselves. Start: in the future,
+  at most 60 days ahead, whole minutes (anything else is a 400).
 - The service name, key, price, currency, time zone, city and address are copied into the booking, so later edits never
   change it.
 - **Address privacy:** the specialist sees only the city until the booking is confirmed, and loses the address again if it
@@ -82,7 +82,9 @@ One `BookingEntity`, statuses from T5: `Held`, `Confirmed`, `InProgress`, `Done`
 Endpoints:
 
 - `GET /api/bookings/free-times?specialistId=&from=&days=` (days 1–14) returns `{ timeZoneId, days: [{ date, intervals:
-  [{ start, end }] }] }`. Every instant in an interval is a valid start time.
+  [{ start, end }] }] }`. `end` is exclusive: every whole minute from `start` up to, but not including, `end` is a valid
+  start. A start whose hold ends exactly as the next booking begins is valid, and so is one exactly when the previous
+  booking ends.
 - `POST /api/bookings` `{ specialistId, serviceId, startsAt, note }` (note optional, at most 500) → 201.
 - `GET /api/bookings?as=client|specialist&group=requests|upcoming|past&page=&pageSize=`. `requests` = held, `upcoming` =
   confirmed and in progress (both soonest first), `past` = the rest (newest first).
