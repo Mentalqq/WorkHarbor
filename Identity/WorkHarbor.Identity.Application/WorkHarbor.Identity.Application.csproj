@@ -3,7 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
     <ProjectReference Include="..\WorkHarbor.Identity.Domain\WorkHarbor.Identity.Domain.csproj" />
-    <!-- Scaffolding for the next slice: Identity does not call ILocationLookup yet, see dev-02 T4. -->
+    <!-- Scaffolding for the next slice: Identity does not call ILocationLookup yet. -->
     <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Contracts\WorkHarbor.Locations.Contracts.csproj" />
     <ProjectReference Include="..\..\Files\WorkHarbor.Files.Contracts\WorkHarbor.Files.Contracts.csproj" />
   </ItemGroup>

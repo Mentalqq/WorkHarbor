@@ -7,7 +7,7 @@ using WorkHarbor.Locations.Infrastructure.Persistence;
 
 namespace WorkHarbor.Locations.Infrastructure.Import;
 
-// Attribution: location data (c) GeoNames.org, CC BY 4.0 - free for commercial use with attribution (UI task, tracked in dev-02).
+// Attribution: location data (c) GeoNames.org, CC BY 4.0 - free for commercial use with attribution (showing it is a UI task).
 public sealed class GeoNamesImportService
 {
     private const string BaseUrl = "http://download.geonames.org/export/dump/";

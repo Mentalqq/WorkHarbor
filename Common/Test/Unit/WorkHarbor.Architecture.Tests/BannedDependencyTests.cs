@@ -24,7 +24,7 @@ using WorkHarbor.Specialists.Infrastructure.Persistence;
 
 namespace WorkHarbor.Architecture.Tests;
 
-// MediatR and AutoMapper are commercial in current majors; FluentAssertions is commercial from v8. See csharp-code-principles.md.
+// MediatR and AutoMapper are commercial in current majors; FluentAssertions is commercial from v8.
 public class BannedDependencyTests
 {
     private static readonly string[] BannedPackages = ["MediatR", "AutoMapper", "FluentAssertions"];

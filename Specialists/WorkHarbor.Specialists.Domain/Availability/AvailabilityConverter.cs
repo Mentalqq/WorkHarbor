@@ -2,7 +2,7 @@ using WorkHarbor.Specialists.Domain.Entities;
 
 namespace WorkHarbor.Specialists.Domain.Availability;
 
-// Working hours are stored as local wall-clock time; UTC instants exist only here, per concrete date (dev-02 T1).
+// Working hours are stored as local wall-clock time; UTC instants exist only here, per concrete date.
 public static class AvailabilityConverter
 {
     // A window starting on the date is returned whole (it may end next morning); the previous day's overnight windows contribute their spill-over from midnight.
