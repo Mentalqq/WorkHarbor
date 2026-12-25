@@ -104,6 +104,23 @@ Development mocks everything:
 | PostgreSQL (`workharbor-postgres`) | 5434 |
 | Expo/Metro dev server | 8081 |
 
+## Checking the real API
+
+```
+node Scripts/api-check/run.mjs
+```
+
+It builds the host, starts it on its own port with temporary databases, runs the tests in `Scripts/api-check` over HTTP and
+drops the databases. It needs Node and the PostgreSQL container from step 1, and does not touch the `workharbor_*` databases.
+
+## Docker image
+
+```
+docker build -f Host/WorkHarbor.Host/Dockerfile -t workharbor .
+```
+
+The image listens on port 8080 and needs the settings from "Outside Development".
+
 ## Outside Development
 
 The host does not start until real SMS and Google/Apple providers are registered. It also needs these settings, shown as environment variables:

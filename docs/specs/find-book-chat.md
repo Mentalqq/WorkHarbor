@@ -39,7 +39,7 @@ Left out on purpose:
   - `cityId` is required, so every result shares one time zone. Page size defaults to 20, at most 50.
   - Only live, visible profiles. The caller's own profile is left out.
   - Price filter: at least one service inside the range (of the chosen trade, when one is chosen).
-  - `sort`: `recommended` (longest listed first), `pricelow`, `pricehigh`. Ties are broken by id, so pages are stable.
+  - `sort`: `recommended` (newest first), `pricelow`, `pricehigh`. Ties are broken by id, so pages are stable.
   - Returns `{ items, page, pageSize, total }`. Item: `id`, `fullName`, `photoFileId`, `externalPhotoUrl`,
     `bioSnippet` (at most 140 characters), `tradeIds`, `fromPrice`, `currencyCode`, `isSaved`.
 - `GET /api/specialists/{id}`: the public profile. Adds full `bio`, `cityName`, `timeZoneId`, `photos`, `services`,
@@ -54,7 +54,7 @@ Left out on purpose:
 ## F3 — Bookings (new module)
 
 One `BookingEntity`, statuses from T5: `Held`, `Confirmed`, `InProgress`, `Done`, `Declined`, `CancelledByClient`,
-`CancelledBySpecialist`, `Expired`.
+`CancelledBySpecialist`, `Expired`, `NotStarted`.
 
 | Action | Who | From | To |
 |---|---|---|---|
@@ -63,12 +63,14 @@ One `BookingEntity`, statuses from T5: `Held`, `Confirmed`, `InProgress`, `Done`
 | decline | specialist | `Held` | `Declined` |
 | cancel | client | `Held`, `Confirmed` | `CancelledByClient` |
 | cancel | specialist | `Confirmed` | `CancelledBySpecialist` |
-| start | specialist | `Confirmed` | `InProgress` |
+| start (from 2 hours before the start time) | specialist | `Confirmed` | `InProgress` |
 | complete | specialist | `InProgress` | `Done` |
 
 - A hold has no real length yet, so it blocks 60 minutes until it is accepted with a duration.
 - A hold expires at the earlier of 24 hours after creation and its start time. An expired hold counts as expired
   everywhere at once; a background sweep only stores the status.
+- A confirmed job that nobody started counts as `NotStarted` 24 hours after its end, in the same way. It moves to `past`,
+  and the specialist no longer sees the address.
 - **Two bookings can never overlap.** The service checks, and a PostgreSQL exclusion constraint on the specialist and the
   time range decides races. Losing a race is a 409.
 - Accepting may not overlap another blocking booking. Only one job can be in progress per specialist.
@@ -92,12 +94,12 @@ Endpoints:
   part of is 404. An action not allowed in the current status is 409.
 - Booking: `id`, `status`, `myRole`, `specialistId`, `otherParty { userId, fullName, photoFileId, externalPhotoUrl }`,
   `service { catalogServiceId, key, name }`, `price`, `currencyCode`, `startsAt`, `endsAt`, `expiresAt`, `timeZoneId`,
-  `city`, `address`, `note`, `canMessage`.
+  `city`, `address`, `note`, `canMessage`, `canStart`.
 
 ## F4 — Messages (new module)
 
 - One conversation per booking, created by its first message. Only its client and specialist can read or write; others get
-  404. Writing is refused (409) once the booking is declined, cancelled or expired; reading stays possible.
+  404. Writing is refused (409) once the booking is declined, cancelled, expired or not started; reading stays possible.
 - Messages are numbered per conversation (`sequence`), so polling can never skip one.
 - The app sends a `clientMessageId`. Sending it twice returns the first message, so Retry never duplicates.
 - Text only, 1–2000 characters.
