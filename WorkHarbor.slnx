@@ -1,4 +1,15 @@
 <Solution>
+  <Folder Name="/Bookings/">
+    <Project Path="Bookings/WorkHarbor.Bookings.Api/WorkHarbor.Bookings.Api.csproj" />
+    <Project Path="Bookings/WorkHarbor.Bookings.Application/WorkHarbor.Bookings.Application.csproj" />
+    <Project Path="Bookings/WorkHarbor.Bookings.Contracts/WorkHarbor.Bookings.Contracts.csproj" />
+    <Project Path="Bookings/WorkHarbor.Bookings.Domain/WorkHarbor.Bookings.Domain.csproj" />
+    <Project Path="Bookings/WorkHarbor.Bookings.Infrastructure/WorkHarbor.Bookings.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Bookings/Test/Unit/">
+    <Project Path="Bookings/Test/Unit/WorkHarbor.Bookings.Application.Tests/WorkHarbor.Bookings.Application.Tests.csproj" />
+    <Project Path="Bookings/Test/Unit/WorkHarbor.Bookings.Domain.Tests/WorkHarbor.Bookings.Domain.Tests.csproj" />
+  </Folder>
   <Folder Name="/Common/">
     <Project Path="Common/WorkHarbor.SharedKernel/WorkHarbor.SharedKernel.csproj" />
     <Project Path="Common/WorkHarbor.SharedKernel.AspNetCore/WorkHarbor.SharedKernel.AspNetCore.csproj" />
@@ -46,6 +57,16 @@
     <Project Path="Locations/Test/Unit/WorkHarbor.Locations.Application.Tests/WorkHarbor.Locations.Application.Tests.csproj" />
     <Project Path="Locations/Test/Unit/WorkHarbor.Locations.Domain.Tests/WorkHarbor.Locations.Domain.Tests.csproj" />
     <Project Path="Locations/Test/Unit/WorkHarbor.Locations.Infrastructure.Tests/WorkHarbor.Locations.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Messages/">
+    <Project Path="Messages/WorkHarbor.Messages.Api/WorkHarbor.Messages.Api.csproj" />
+    <Project Path="Messages/WorkHarbor.Messages.Application/WorkHarbor.Messages.Application.csproj" />
+    <Project Path="Messages/WorkHarbor.Messages.Domain/WorkHarbor.Messages.Domain.csproj" />
+    <Project Path="Messages/WorkHarbor.Messages.Infrastructure/WorkHarbor.Messages.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Messages/Test/Unit/">
+    <Project Path="Messages/Test/Unit/WorkHarbor.Messages.Application.Tests/WorkHarbor.Messages.Application.Tests.csproj" />
+    <Project Path="Messages/Test/Unit/WorkHarbor.Messages.Domain.Tests/WorkHarbor.Messages.Domain.Tests.csproj" />
   </Folder>
   <Folder Name="/Notifications/">
     <Project Path="Notifications/WorkHarbor.Notifications.Api/WorkHarbor.Notifications.Api.csproj" />

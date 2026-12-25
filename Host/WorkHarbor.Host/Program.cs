@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Serilog;
 using Serilog.Events;
+using WorkHarbor.Bookings.Api;
+using WorkHarbor.Bookings.Application;
+using WorkHarbor.Bookings.Infrastructure;
 using WorkHarbor.Files.Api;
 using WorkHarbor.Files.Application;
 using WorkHarbor.Files.Infrastructure;
@@ -13,6 +16,9 @@ using WorkHarbor.Locations.Infrastructure;
 using WorkHarbor.SharedKernel;
 using WorkHarbor.SharedKernel.AspNetCore;
 using WorkHarbor.SharedKernel.Json;
+using WorkHarbor.Messages.Api;
+using WorkHarbor.Messages.Application;
+using WorkHarbor.Messages.Infrastructure;
 using WorkHarbor.Notifications.Api;
 using WorkHarbor.Notifications.Application;
 using WorkHarbor.Notifications.Infrastructure;
@@ -59,7 +65,13 @@ try
         .AddFilesApi()
         .AddNotificationsApplication()
         .AddNotificationsInfrastructure(builder.Configuration, builder.Environment)
-        .AddNotificationsApi();
+        .AddNotificationsApi()
+        .AddBookingsApplication()
+        .AddBookingsInfrastructure(builder.Configuration, builder.Environment)
+        .AddBookingsApi()
+        .AddMessagesApplication()
+        .AddMessagesInfrastructure(builder.Configuration, builder.Environment)
+        .AddMessagesApi();
 
     builder.Services.ConfigureHttpJsonOptions(options =>
     {

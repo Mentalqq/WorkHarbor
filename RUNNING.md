@@ -36,12 +36,12 @@ To stop it: close the terminal, or find and kill the process listening on port 5
 
 ### First run / after a schema change
 
-In Development, the host applies any pending EF Core migration automatically on startup and creates each module's database if it doesn't exist yet (`workharbor_identity`, `workharbor_locations`, `workharbor_specialists`, `workharbor_files`, `workharbor_notifications`), with one schema and one `__ef_migrations_history` table per module. If the model and the latest migration don't match, startup fails on purpose with a message telling you to add a migration — that's a safety check, not a bug.
+In Development, the host applies any pending EF Core migration automatically on startup and creates each module's database if it doesn't exist yet (`workharbor_identity`, `workharbor_locations`, `workharbor_specialists`, `workharbor_files`, `workharbor_notifications`, `workharbor_bookings`, `workharbor_messages`), with one schema and one `__ef_migrations_history` table per module. If the model and the latest migration don't match, startup fails on purpose with a message telling you to add a migration — that's a safety check, not a bug.
 
 Each module has a single `Initial<Module>` migration that is regenerated in place while the product is pre-launch, so a database created from an earlier version must be dropped before the next run:
 
 ```
-docker exec workharbor-postgres psql -U postgres -c "DROP DATABASE workharbor_identity" -c "DROP DATABASE workharbor_locations" -c "DROP DATABASE workharbor_specialists" -c "DROP DATABASE workharbor_files" -c "DROP DATABASE workharbor_notifications"
+docker exec workharbor-postgres psql -U postgres -c "DROP DATABASE workharbor_identity" -c "DROP DATABASE workharbor_locations" -c "DROP DATABASE workharbor_specialists" -c "DROP DATABASE workharbor_files" -c "DROP DATABASE workharbor_notifications" -c "DROP DATABASE workharbor_bookings" -c "DROP DATABASE workharbor_messages"
 ```
 
 Address lookup calls Nominatim through the backend (`Locations:Geocoding` in `appsettings.json`), so the host needs internet access.
@@ -60,6 +60,7 @@ On the first start the host downloads region and city data for Egypt and Ukraine
 | `export` | Dumps the module's current rows to `Scripts/Data/<module>.sql` (skips `otp_codes` and `refresh_sessions`) | `.\Scripts\dev-db.ps1 export` |
 
 - Model changed: `regenerate`, then `reset`.
+- Bookings: `regenerate` drops the hand-written overlap constraint. Add `migrationBuilder.Sql(BookingOverlapConstraint.CreateSql);` at the end of `Up` in the new `InitialBookings`; a test fails until you do.
 - Add test data by creating it through the app or with SQL, then `export`.
 - `Data/locations.sql` freezes the city list (the GeoNames import is skipped once countries exist). To re-import from GeoNames, delete `Scripts/Data/locations.sql` and run `reset -Modules locations`, or run `export` again after changing the data.
 
@@ -109,13 +110,13 @@ The host does not start until real SMS and Google/Apple providers are registered
 
 | Setting | Purpose |
 |---|---|
-| `ConnectionStrings__Identity`, `__Locations`, `__Specialists`, `__Files`, `__Notifications` | One database per module. Migrations are not applied automatically |
+| `ConnectionStrings__Identity`, `__Locations`, `__Specialists`, `__Files`, `__Notifications`, `__Bookings`, `__Messages` | One database per module. Migrations are not applied automatically |
 | `Jwt__SigningKey` | Signs access tokens, at least 32 bytes |
 | `Otp__HashKey` | Keys the stored SMS code hashes, at least 32 bytes |
 | `ForwardedHeaders__KnownProxies__0` or `ForwardedHeaders__KnownNetworks__0` | The reverse proxy's IP address or CIDR range. Without it every client seems to come from the proxy and shares one rate limit |
 | `ASPNETCORE_HTTPS_PORT` | The public HTTPS port. Without it HTTP requests are not redirected |
 
-Health checks: `/health/live` says the process is up, `/health` also checks all five databases and returns 503 if one is unreachable. A probe over plain HTTP gets a redirect once the HTTPS port is set.
+Health checks: `/health/live` says the process is up, `/health` also checks all seven databases and returns 503 if one is unreachable. A probe over plain HTTP gets a redirect once the HTTPS port is set.
 
 ## Adding a migration
 
