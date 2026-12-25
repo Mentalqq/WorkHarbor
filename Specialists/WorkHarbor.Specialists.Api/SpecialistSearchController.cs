@@ -24,8 +24,7 @@ public sealed class SpecialistSearchController : ControllerBase
     public async Task<ActionResult<SpecialistPageResponse>> Search(
         [FromQuery] SpecialistSearchQueryRequest query, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         // ValidationActionFilter has already rejected unknown payment method and sort names.
         PaymentMethod? paymentMethod = EnumWireFormat.TryParse<PaymentMethod>(query.PaymentMethod, out var method) ? method : null;
@@ -46,8 +45,7 @@ public sealed class SpecialistSearchController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<PublicProfileResponse>> Get(Guid id, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var profile = await _profiles.GetAsync(userId, id, cancellationToken);
         return PublicProfileResponse.From(profile);

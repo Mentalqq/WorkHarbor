@@ -74,6 +74,7 @@ public class BookingActionServiceTests
         Assert.Equal(
             BookingStatus.CancelledByClient,
             (await _f.Actions.CancelAsync(_f.ClientId, cancelled.Id, CancellationToken.None)).Status);
+        _f.Clock.UtcNow.Returns(job.StartsAt);
         Assert.Equal(
             BookingStatus.InProgress,
             (await _f.Actions.StartAsync(_f.SpecialistUserId, job.Id, CancellationToken.None)).Status);
@@ -81,6 +82,49 @@ public class BookingActionServiceTests
             BookingStatus.Done,
             (await _f.Actions.CompleteAsync(_f.SpecialistUserId, job.Id, CancellationToken.None)).Status);
         await _f.UnitOfWork.Received(4).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task StartAsync_MoreThanTwoHoursEarly_IsRefused()
+    {
+        var booking = _f.Booking(Start);
+        booking.Accept(_f.SpecialistUserId, 60, 100m, BookingFixture.Now);
+
+        await Assert.ThrowsAsync<BookingStartTooEarlyException>(
+            () => _f.Actions.StartAsync(_f.SpecialistUserId, booking.Id, CancellationToken.None));
+        await _f.UnitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task GetAsync_StartableBooking_CanStartUnlessAJobIsRunning(bool jobInProgress, bool expected)
+    {
+        var booking = _f.Booking(Start);
+        booking.Accept(_f.SpecialistUserId, 60, 100m, BookingFixture.Now);
+        _f.Clock.UtcNow.Returns(Start.AddHours(-2));
+        _f.Repository.HasJobInProgressAsync(_f.SpecialistUserId, Arg.Any<CancellationToken>()).Returns(jobInProgress);
+
+        var forSpecialist = await _f.Queries.GetAsync(_f.SpecialistUserId, booking.Id, CancellationToken.None);
+        var forClient = await _f.Queries.GetAsync(_f.ClientId, booking.Id, CancellationToken.None);
+
+        Assert.Equal(expected, forSpecialist.CanStart);
+        Assert.False(forClient.CanStart);
+    }
+
+    [Fact]
+    public async Task GetAsync_NeverStartedBooking_ReportsNotStarted()
+    {
+        var booking = _f.Booking(Start);
+        booking.Accept(_f.SpecialistUserId, 60, 100m, BookingFixture.Now);
+        _f.Clock.UtcNow.Returns(booking.EndsAt.AddHours(24));
+
+        var view = await _f.Queries.GetAsync(_f.SpecialistUserId, booking.Id, CancellationToken.None);
+
+        Assert.Equal(BookingStatus.NotStarted, view.Status);
+        Assert.False(view.CanMessage);
+        Assert.False(view.CanStart);
+        Assert.Null(view.Address);
     }
 
     [Fact]

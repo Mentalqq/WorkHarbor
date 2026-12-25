@@ -12,6 +12,7 @@ using WorkHarbor.Identity.Infrastructure.Auth.LocalTest;
 using WorkHarbor.Identity.Infrastructure.Persistence;
 using WorkHarbor.Identity.Infrastructure.Persistence.Repositories;
 using WorkHarbor.Identity.Infrastructure.Startup;
+using WorkHarbor.Identity.Infrastructure.Sweep;
 
 namespace WorkHarbor.Identity.Infrastructure;
 
@@ -49,6 +50,7 @@ public static class ServiceCollectionExtensions
         // Hosted services start in registration order: guard first, then migration.
         services.AddHostedService<RealProvidersGuardHostedService>();
         services.AddHostedService<ModuleDatabaseMigrationHostedService<IdentityModuleDbContext>>();
+        services.AddHostedService<SignInDataCleanupHostedService>();
 
         return services;
     }

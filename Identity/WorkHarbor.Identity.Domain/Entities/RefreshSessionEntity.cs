@@ -5,7 +5,7 @@ using WorkHarbor.SharedKernel;
 
 namespace WorkHarbor.Identity.Domain.Entities;
 
-// Soft delete (DeletedAt) means revoked; the row stays so a replayed token is still recognised.
+// Soft delete (DeletedAt) means revoked; the row stays so a replayed token is still reconised.
 public sealed class RefreshSessionEntity : BaseEntity
 {
     public Guid UserId { get; private set; }

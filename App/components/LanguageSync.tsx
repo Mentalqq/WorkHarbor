@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { api } from "../lib/api";
+import { accountApi } from "../lib/account-api";
 import { isLanguage } from "../lib/i18n";
 import { useTranslation } from "../lib/language";
 import { useSession } from "../lib/session";
@@ -22,7 +22,7 @@ export function LanguageSync() {
     }
 
     let cancelled = false;
-    api
+    accountApi
       .updateLanguage(language)
       .then((updated) => {
         if (!cancelled) updateUser(updated);

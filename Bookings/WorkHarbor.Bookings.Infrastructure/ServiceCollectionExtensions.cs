@@ -25,7 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBookingsUnitOfWork, BookingsUnitOfWork>();
 
         services.AddHostedService<ModuleDatabaseMigrationHostedService<BookingsModuleDbContext>>();
-        services.AddHostedService<HoldExpiryHostedService>();
+        services.AddHostedService<LapsedBookingSweepHostedService>();
 
         return services;
     }

@@ -1,4 +1,4 @@
-import { authorized } from "./api";
+import { authorized } from "./token-session";
 import { PAGE_SIZE, type Page } from "./paging";
 
 export type BookingStatus =
@@ -9,7 +9,8 @@ export type BookingStatus =
   | "declined"
   | "cancelledbyclient"
   | "cancelledbyspecialist"
-  | "expired";
+  | "expired"
+  | "notstarted";
 
 export type BookingRole = "client" | "specialist";
 export type BookingGroup = "requests" | "upcoming" | "past";
@@ -38,6 +39,7 @@ export type Booking = {
   address: string | null;
   note: string | null;
   canMessage: boolean;
+  canStart: boolean;
 };
 
 export type TimeInterval = { start: string; end: string };

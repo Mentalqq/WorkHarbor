@@ -11,6 +11,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppStack } from "../components/AppStack";
 import { DirectionView } from "../components/DirectionView";
 import { LanguageSync } from "../components/LanguageSync";
+import { SessionGate } from "../components/SessionGate";
 import { LanguageProvider } from "../lib/language";
 import { SessionProvider } from "../lib/session";
 import { SpecialistProvider } from "../lib/specialist";
@@ -34,7 +35,9 @@ export default function RootLayout() {
             <DirectionView>
               <StatusBar style="auto" />
               <LanguageSync />
-              <AppStack />
+              <SessionGate>
+                <AppStack />
+              </SessionGate>
             </DirectionView>
           </SpecialistProvider>
         </SessionProvider>

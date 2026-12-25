@@ -8,7 +8,9 @@ import { OtpInput } from "../../components/OtpInput";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { RoleCards } from "../../components/RoleCards";
 import { StepScreen } from "../../components/StepScreen";
-import { api, ApiError, type Role } from "../../lib/api";
+import { accountApi } from "../../lib/account-api";
+import { ApiError } from "../../lib/http";
+import type { Role } from "../../lib/account-types";
 import { brand } from "../../lib/brand";
 import { authMode } from "../../lib/config";
 import { resolveFormError } from "../../lib/errors";
@@ -46,7 +48,7 @@ export default function VerifyStep() {
   const banner = resolveFormError(wrongCode ? saveError : (codeError ?? saveError), [], t).banner;
 
   async function saveProfile(name: string) {
-    updateUser(await api.updateProfile(name));
+    updateUser(await accountApi.updateProfile(name));
   }
 
   async function verify(enteredCode: string) {
@@ -84,7 +86,7 @@ export default function VerifyStep() {
     setSaveError(null);
     try {
       if (user?.fullName !== fullName) await saveProfile(fullName);
-      updateUser(await api.updateRole(role));
+      updateUser(await accountApi.updateRole(role));
       router.push(routes.location);
     } catch (failure) {
       setSaveError(failure);

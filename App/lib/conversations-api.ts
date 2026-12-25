@@ -1,4 +1,4 @@
-import { authorized } from "./api";
+import { authorized } from "./token-session";
 import type { OtherParty } from "./bookings-api";
 import { PAGE_SIZE, type Page } from "./paging";
 

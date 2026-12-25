@@ -1,53 +1,32 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using WorkHarbor.Files.Application.Photos;
+using WorkHarbor.SharedKernel.Persistence;
 
 namespace WorkHarbor.Files.Infrastructure.Sweep;
 
-public sealed class OrphanSweepHostedService : BackgroundService
+public sealed partial class OrphanSweepHostedService : PeriodicSweepHostedService
 {
-    private readonly IServiceScopeFactory _scopeFactory;
     private readonly FilesOptions _options;
     private readonly ILogger<OrphanSweepHostedService> _logger;
 
     public OrphanSweepHostedService(
         IServiceScopeFactory scopeFactory, FilesOptions options, ILogger<OrphanSweepHostedService> logger)
+        : base(scopeFactory, logger)
     {
-        _scopeFactory = scopeFactory;
         _options = options;
         _logger = logger;
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        using var timer = new PeriodicTimer(_options.SweepInterval);
+    protected override TimeSpan Interval => _options.SweepInterval;
 
-        try
-        {
-            while (await timer.WaitForNextTickAsync(stoppingToken))
-                await SweepOnceAsync(stoppingToken);
-        }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-        {
-        }
+    protected override async Task SweepAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var removed = await services.GetRequiredService<OrphanSweeper>().SweepAsync(cancellationToken);
+        if (removed > 0)
+            LogSwept(_logger, removed);
     }
 
-    // An unhandled exception in a BackgroundService stops the host, so a failed sweep is only logged.
-    private async Task SweepOnceAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            using var scope = _scopeFactory.CreateScope();
-            var sweeper = scope.ServiceProvider.GetRequiredService<OrphanSweeper>();
-
-            var removed = await sweeper.SweepAsync(cancellationToken);
-            if (removed > 0)
-                _logger.LogInformation("Swept {Count} unattached photos", removed);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.LogError(ex, "Sweeping unattached photos failed; retrying next interval");
-        }
-    }
+    [LoggerMessage(Level = LogLevel.Information, Message = "Swept {Count} unattached photos")]
+    private static partial void LogSwept(ILogger logger, int count);
 }

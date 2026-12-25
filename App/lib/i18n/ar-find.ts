@@ -78,6 +78,7 @@ export const findAr: Record<keyof typeof findEn, string> = {
   "booking.status.cancelledbyclient": "ألغاه العميل",
   "booking.status.cancelledbyspecialist": "ألغاه المتخصص",
   "booking.status.expired": "انتهت صلاحيته",
+  "booking.status.notstarted": "لم يبدأ",
   "booking.service": "الخدمة",
   "booking.price": "السعر",
   "booking.time": "الموعد",
@@ -97,6 +98,7 @@ export const findAr: Record<keyof typeof findEn, string> = {
   "booking.action.cancel": "إلغاء العمل",
   "booking.action.start": "بدء العمل",
   "booking.action.complete": "إنهاء العمل",
+  "booking.startHint": "يمكنك بدء العمل قبل موعده بساعتين، إذا لم يكن لديك عمل آخر قيد التنفيذ.",
 
   "confirm.withdraw.title": "سحب هذا الطلب؟",
   "confirm.withdraw.message": "بلا أي تكلفة: لم يُتفق على شيء بعد.",

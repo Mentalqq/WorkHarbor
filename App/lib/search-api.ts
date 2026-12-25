@@ -1,4 +1,4 @@
-import { authorized } from "./api";
+import { authorized } from "./token-session";
 import { PAGE_SIZE, type Page } from "./paging";
 import type { AvailabilityWindow, PaymentMethod, ProfilePhoto, ProfileService } from "./specialist-api";
 

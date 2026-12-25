@@ -1,4 +1,4 @@
-import { authorized } from "./api";
+import { authorized } from "./token-session";
 
 export type NotificationCategory = "newjobrequests" | "messages" | "bookingupdates" | "promotions";
 export type CategoryPreference = { category: NotificationCategory; push: boolean; sound: boolean };

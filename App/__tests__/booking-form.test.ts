@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { useBookingForm } from "../hooks/use-booking-form";
-import { ApiError } from "../lib/api";
+import { ApiError } from "../lib/http";
 import { bookingsApi, type FreeTimes } from "../lib/bookings-api";
 import { addDays, dayKeyInZone } from "../lib/dates";
 import type { PublicProfile } from "../lib/search-api";

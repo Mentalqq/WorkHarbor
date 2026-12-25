@@ -1,4 +1,7 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using WorkHarbor.SharedKernel.Json;
 
 namespace WorkHarbor.SharedKernel.AspNetCore;
 
@@ -26,10 +29,19 @@ public static class ServiceCollectionExtensions
             options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
         });
 
+        services.ConfigureHttpJsonOptions(options => AddWireConverters(options.SerializerOptions));
+        services.Configure<JsonOptions>(options => AddWireConverters(options.JsonSerializerOptions));
+
         // Registered before any module handler, so the shared exceptions are mapped in one place.
         services.AddProblemDetails();
         services.AddExceptionHandler<SharedExceptionHandler>();
 
         return services;
+    }
+
+    private static void AddWireConverters(JsonSerializerOptions options)
+    {
+        options.Converters.Add(new UtcDateTimeJsonConverter());
+        options.Converters.Add(new TimeOnlyJsonConverter());
     }
 }

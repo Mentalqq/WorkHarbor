@@ -37,7 +37,7 @@ public static class BaseEntityStamping
             && target.Metadata.IsOwned()
             && target.State is not EntityState.Unchanged and not EntityState.Detached);
 
-    // Owned entries revert to Unchanged: cascading their delete would null columns of a row that is only being flagged.
+    // Owned entries revert to Unchanged: cascadding their delete would null columns of a row that is only being flagged.
     private static void SoftDelete(EntityEntry<BaseEntity> entry, DateTime now)
     {
         foreach (var reference in entry.References)

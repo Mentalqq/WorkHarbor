@@ -15,7 +15,9 @@
     "preandroid": "npm run generate:map",
     "preios": "npm run generate:map",
     "pretypecheck": "npm run generate:map",
-    "pretest": "npm run generate:map"
+    "pretest": "npm run generate:map",
+    "pretest:coverage": "npm run generate:map",
+    "test:coverage": "jest --coverage --coverageReporters=text-summary --coverageReporters=text"
   },
   "dependencies": {
     "@expo-google-fonts/manrope": "^0.4.2",
@@ -63,6 +65,24 @@
     "modulePaths": [
       "<rootDir>/node_modules/expo/node_modules"
     ],
-    "testTimeout": 30000
+    "testTimeout": 30000,
+    "setupFilesAfterEnv": [
+      "<rootDir>/test-support/setup.ts"
+    ],
+    "collectCoverageFrom": [
+      "app/**/*.{ts,tsx}",
+      "components/**/*.{ts,tsx}",
+      "hooks/**/*.{ts,tsx}",
+      "lib/**/*.{ts,tsx}",
+      "!lib/map-runtime/**/*.generated.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 80,
+        "statements": 80,
+        "functions": 75,
+        "branches": 70
+      }
+    }
   }
 }

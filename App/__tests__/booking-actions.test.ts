@@ -10,6 +10,7 @@ it.each<[BookingRole, BookingStatus, string[]]>([
   ["client", "cancelledbyclient", []],
   ["client", "cancelledbyspecialist", []],
   ["client", "expired", []],
+  ["client", "notstarted", []],
   ["specialist", "held", ["accept", "decline"]],
   ["specialist", "confirmed", ["start", "cancel"]],
   ["specialist", "inprogress", ["complete"]],
@@ -18,6 +19,7 @@ it.each<[BookingRole, BookingStatus, string[]]>([
   ["specialist", "cancelledbyclient", []],
   ["specialist", "cancelledbyspecialist", []],
   ["specialist", "expired", []],
+  ["specialist", "notstarted", []],
 ])("lets the %s of a %s booking do %j", (role, status, actions) => {
   expect(actionsFor(role, status)).toEqual(actions);
 });

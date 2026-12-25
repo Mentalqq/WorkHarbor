@@ -46,7 +46,7 @@ public sealed class NotificationPreferenceService
         return AllCategories(stored);
     }
 
-    private static IReadOnlyList<CategoryPreference> AllCategories(IReadOnlyCollection<NotificationPreferenceEntity> stored) =>
+    private static List<CategoryPreference> AllCategories(IReadOnlyCollection<NotificationPreferenceEntity> stored) =>
         Enum.GetValues<NotificationCategory>()
             .Select(category => stored.SingleOrDefault(preference => preference.Category == category) is { } preference
                 ? new CategoryPreference(category, preference.PushEnabled, preference.SoundEnabled)

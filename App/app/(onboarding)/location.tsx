@@ -12,7 +12,7 @@ import { useCountries } from "../../hooks/use-countries";
 import { useLocate } from "../../hooks/use-locate";
 import { useMapPin } from "../../hooks/use-map-pin";
 import { useReverseGeocode } from "../../hooks/use-reverse-geocode";
-import type { AddressSearchResult } from "../../lib/api";
+import type { AddressSearchResult } from "../../lib/location-types";
 import { pickStartCountry } from "../../lib/geo";
 import { useTranslation } from "../../lib/language";
 import { buildDraft, encodeDraft } from "../../lib/location-draft";

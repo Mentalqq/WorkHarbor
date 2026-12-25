@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { useAction } from "../hooks/use-action";
-import { api } from "../lib/api";
+import { accountApi } from "../lib/account-api";
 import { errorMessage } from "../lib/errors";
 import { useTranslation } from "../lib/language";
 import { useSession } from "../lib/session";
@@ -27,7 +27,7 @@ export function SettingsName() {
 
   function save() {
     void run(async () => {
-      updateUser(await api.updateProfile(trimmed));
+      updateUser(await accountApi.updateProfile(trimmed));
       setSaved(true);
       if (state.status === "ready") await refresh();
     });

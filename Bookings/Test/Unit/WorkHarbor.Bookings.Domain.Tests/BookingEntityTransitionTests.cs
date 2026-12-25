@@ -39,7 +39,7 @@ public class BookingEntityTransitionTests
     {
         var booking = Bookings.In(from);
 
-        Act(booking, action, byClient ? Bookings.Client : Bookings.Specialist, Now);
+        Act(booking, action, byClient ? Bookings.Client : Bookings.Specialist, action == "start" ? booking.StartsAt : Now);
 
         Assert.Equal(expected, booking.Status);
         Assert.Null(booking.ExpiresAt);
@@ -61,7 +61,7 @@ public class BookingEntityTransitionTests
                 (BookingStatus.InProgress, "complete", false),
             };
 
-            foreach (var status in Enum.GetValues<BookingStatus>().Where(s => s != BookingStatus.Expired))
+            foreach (var status in Enum.GetValues<BookingStatus>().Where(s => s is not (BookingStatus.Expired or BookingStatus.NotStarted)))
             {
                 foreach (var action in new[] { "accept", "decline", "cancel", "start", "complete" })
                 {
@@ -187,6 +187,64 @@ public class BookingEntityTransitionTests
     public void CanSendMessages_DependsOnStatus(BookingStatus status, bool expected)
     {
         Assert.Equal(expected, Bookings.In(status).CanSendMessages(Now));
+    }
+
+    [Fact]
+    public void Start_ExactlyTwoHoursBefore_Starts()
+    {
+        var booking = Bookings.In(BookingStatus.Confirmed);
+
+        booking.Start(Bookings.Specialist, booking.StartsAt.AddHours(-2));
+
+        Assert.Equal(BookingStatus.InProgress, booking.Status);
+    }
+
+    [Fact]
+    public void Start_MoreThanTwoHoursBefore_IsRefused()
+    {
+        var booking = Bookings.In(BookingStatus.Confirmed);
+
+        Assert.Throws<BookingStartTooEarlyException>(
+            () => booking.Start(Bookings.Specialist, booking.StartsAt.AddHours(-2).AddTicks(-1)));
+        Assert.Equal(BookingStatus.Confirmed, booking.Status);
+    }
+
+    [Theory]
+    [InlineData("start", false)]
+    [InlineData("cancel", false)]
+    [InlineData("cancel", true)]
+    [InlineData("accept", false)]
+    [InlineData("decline", false)]
+    [InlineData("complete", false)]
+    public void Action_OnANeverStartedBooking_IsRefused(string action, bool byClient)
+    {
+        var booking = Bookings.In(BookingStatus.Confirmed);
+
+        Assert.Throws<BookingActionNotAllowedException>(
+            () => Act(booking, action, byClient ? Bookings.Client : Bookings.Specialist, booking.EndsAt.AddHours(24)));
+    }
+
+    [Fact]
+    public void NeverStarted_ClosesMessagesAndHidesTheAddressFromTheSpecialist()
+    {
+        var booking = Bookings.In(BookingStatus.Confirmed);
+        var later = booking.EndsAt.AddHours(24);
+
+        Assert.Equal(BookingStatus.NotStarted, booking.EffectiveStatus(later));
+        Assert.False(booking.CanSendMessages(later));
+        Assert.Null(booking.AddressFor(Bookings.Specialist, later));
+        Assert.Equal("1 Nile Street", booking.AddressFor(Bookings.Client, later));
+    }
+
+    [Fact]
+    public void CanStart_IsOnlyForTheSpecialistInsideTheWindow()
+    {
+        var booking = Bookings.In(BookingStatus.Confirmed);
+
+        Assert.True(booking.CanStart(Bookings.Specialist, booking.StartsAt));
+        Assert.False(booking.CanStart(Bookings.Client, booking.StartsAt));
+        Assert.False(booking.CanStart(Bookings.Specialist, booking.StartsAt.AddHours(-3)));
+        Assert.False(booking.CanStart(Bookings.Specialist, booking.EndsAt.AddHours(24)));
     }
 
     [Fact]

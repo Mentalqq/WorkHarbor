@@ -18,4 +18,5 @@ public sealed record BookingView(
     string City,
     string? Address,
     string? Note,
-    bool CanMessage);
+    bool CanMessage,
+    bool CanStart);

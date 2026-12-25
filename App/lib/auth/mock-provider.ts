@@ -1,4 +1,4 @@
-import type { ExternalProviderName } from "../api";
+import type { ExternalProviderName } from "../account-types";
 import type { ExternalAuthProvider } from "./provider";
 
 const DISPLAY_NAMES: Record<ExternalProviderName, string> = { google: "Dev Google", apple: "Dev Apple" };

@@ -7,10 +7,12 @@ namespace WorkHarbor.Bookings.Application.Bookings;
 public sealed class BookingViewBuilder
 {
     private readonly IAccountLookup _accounts;
+    private readonly IBookingRepository _bookings;
 
-    public BookingViewBuilder(IAccountLookup accounts)
+    public BookingViewBuilder(IAccountLookup accounts, IBookingRepository bookings)
     {
         _accounts = accounts;
+        _bookings = bookings;
     }
 
     public async Task<BookingView> BuildAsync(
@@ -27,14 +29,19 @@ public sealed class BookingViewBuilder
         var others = bookings.Select(booking => OtherUserId(booking, viewerUserId)).Distinct().ToList();
         var cards = await _accounts.FindManyAsync(others, cancellationToken);
 
-        return bookings.Select(booking => View(booking, viewerUserId, now, cards)).ToList();
+        // One job at a time: while another is running, none of the others can start.
+        var busy = bookings.Any(booking => booking.CanStart(viewerUserId, now))
+            && await _bookings.HasJobInProgressAsync(viewerUserId, cancellationToken);
+
+        return bookings.Select(booking => View(booking, viewerUserId, now, cards, busy)).ToList();
     }
 
     private static Guid OtherUserId(BookingEntity booking, Guid viewerUserId) =>
         booking.RoleOf(viewerUserId) == BookingRole.Client ? booking.SpecialistUserId : booking.ClientUserId;
 
     private static BookingView View(
-        BookingEntity booking, Guid viewerUserId, DateTime now, IReadOnlyDictionary<Guid, AccountCard> cards)
+        BookingEntity booking, Guid viewerUserId, DateTime now, IReadOnlyDictionary<Guid, AccountCard> cards,
+        bool viewerHasJobInProgress)
     {
         var role = booking.RoleOf(viewerUserId)
             ?? throw new InvalidOperationException($"The viewer takes no part in booking {booking.Id}.");
@@ -57,6 +64,7 @@ public sealed class BookingViewBuilder
             booking.City,
             booking.AddressFor(viewerUserId, now),
             booking.Note,
-            booking.CanSendMessages(now));
+            booking.CanSendMessages(now),
+            !viewerHasJobInProgress && booking.CanStart(viewerUserId, now));
     }
 }

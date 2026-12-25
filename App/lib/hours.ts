@@ -46,7 +46,7 @@ export function toWindows(days: readonly DayHours[]): AvailabilityWindow[] {
     .map((day) => ({ dayOfWeek: day.day, start: formatTime(day.start), end: formatTime(day.end) }));
 }
 
-// `days` is in `weekdays` order, so the last day's night shift runs into the first.
+// `days` is in `weekdays` order, so the last day's nigth shift runs into the first.
 export function hoursProblems(days: readonly DayHours[]): Partial<Record<Weekday, HoursProblem>> {
   const problems: Partial<Record<Weekday, HoursProblem>> = {};
   days.forEach((day, index) => {

@@ -11,6 +11,11 @@ The project has a .NET 10 API and a React Native app, and it is built with AI ag
   <img src="docs/images/location.jpg" width="230" alt="Choosing an address on a map of Cairo">
   <img src="docs/images/confirm-address.jpg" width="230" alt="Confirming the address, with a privacy switch">
 </p>
+<p>
+  <img src="docs/images/search.jpg" width="230" alt="Search results: three plumbers with their prices">
+  <img src="docs/images/book.jpg" width="230" alt="Booking a specialist: service, day and free start times">
+  <img src="docs/images/chat.jpg" width="230" alt="Chat between a client and a specialist about a job">
+</p>
 
 ## Status
 
@@ -67,7 +72,14 @@ To run the mobile app, manage test data or add a migration, see [RUNNING.md](RUN
 
 ```
 dotnet test WorkHarbor.slnx
-cd App && npm ci && npm run lint && npm run typecheck && npm test
+cd App && npm ci && npm run lint && npm run typecheck && npm run test:coverage
+node Scripts/api-check/run.mjs
 ```
 
-There are 991 backend tests (unit and architecture) and 174 app tests. CI runs all of them, plus the linter and typecheck.
+There are 1,024 backend tests (unit and architecture) and 358 app tests, which cover about 95% of the app's lines. The last
+command starts the real API on temporary databases and checks it with 33 tests over HTTP; it needs `docker compose up -d`.
+CI runs all of this on every pull request.
+
+## Licence
+
+Published for viewing and evaluation only: see [LICENSE](LICENSE).

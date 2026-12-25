@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Image, type ImageStyle, type StyleProp } from "react-native";
-import { api } from "../lib/api";
+import { accountApi } from "../lib/account-api";
 import { filesApi } from "../lib/files-api";
 
 type Props = { fileId: string; label: string; style: StyleProp<ImageStyle> };
@@ -10,7 +10,7 @@ async function load(fileId: string): Promise<Response> {
   return fetch(uri, { headers });
 }
 
-// react-native-web drops <Image> source headers, so the bytes are fetched and shown from an object URL.
+// react-native-web drops <Image> source headers, so the bytes are feched and shown from an object URL.
 export function RemotePhoto({ fileId, label, style }: Props) {
   const [url, setUrl] = useState<string | null>(null);
 
@@ -20,7 +20,7 @@ export function RemotePhoto({ fileId, label, style }: Props) {
     void (async () => {
       let response = await load(fileId);
       if (response.status === 401) {
-        await api.getMe();
+        await accountApi.getMe();
         response = await load(fileId);
       }
       if (!response.ok) return;

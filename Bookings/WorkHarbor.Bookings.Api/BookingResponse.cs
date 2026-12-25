@@ -19,7 +19,8 @@ public sealed record BookingResponse(
     string City,
     string? Address,
     string? Note,
-    bool CanMessage)
+    bool CanMessage,
+    bool CanStart)
 {
     public static BookingResponse From(BookingView view) =>
         new(
@@ -39,5 +40,6 @@ public sealed record BookingResponse(
             view.City,
             view.Address,
             view.Note,
-            view.CanMessage);
+            view.CanMessage,
+            view.CanStart);
 }

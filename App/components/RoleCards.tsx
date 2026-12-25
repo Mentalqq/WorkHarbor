@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { Role } from "../lib/api";
+import type { Role } from "../lib/account-types";
 import type { StringKey } from "../lib/i18n";
 import { useTranslation } from "../lib/language";
 import { radius, size, space, typography, useStyles, type Theme } from "../lib/theme";
@@ -62,8 +62,7 @@ function createStyles(theme: Theme) {
       borderRadius: radius.card,
       backgroundColor: color.surface,
     },
-    // The light accent is too pale for white text (3.7:1).
-    cardSelected: { backgroundColor: color.selectedBg },
+    cardSelected: { backgroundColor: color.accentFill },
     tile: {
       width: size.iconTile,
       height: size.iconTile,

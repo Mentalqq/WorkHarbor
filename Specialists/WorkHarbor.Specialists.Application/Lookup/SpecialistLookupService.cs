@@ -53,7 +53,7 @@ public sealed class SpecialistLookupService : ISpecialistLookup
     }
 
     public async Task<IReadOnlyList<WorkingInterval>> GetWorkingIntervalsAsync(
-        Guid specialistId, DateOnly date, CancellationToken cancellationToken)
+        Guid specialistId, DateOnly localDate, CancellationToken cancellationToken)
     {
         var profile = await _profiles.FindByIdAsync(specialistId, cancellationToken);
         if (profile is null)
@@ -61,8 +61,8 @@ public sealed class SpecialistLookupService : ISpecialistLookup
 
         var windows = await _windows.ListByProfileAsync(profile.Id, cancellationToken);
         var intervals = IntervalClipping.Clip(
-            AvailabilityConverter.ToUtcIntervals(date, profile.TimeZoneId, windows),
-            AvailabilityConverter.LocalDay(date, profile.TimeZoneId));
+            AvailabilityConverter.ToUtcIntervals(localDate, profile.TimeZoneId, windows),
+            AvailabilityConverter.LocalDay(localDate, profile.TimeZoneId));
 
         return intervals.Select(interval => new WorkingInterval(interval.StartUtc, interval.EndUtc)).ToList();
     }

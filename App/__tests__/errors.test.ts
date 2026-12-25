@@ -1,4 +1,4 @@
-import { ApiError } from "../lib/api";
+import { ApiError } from "../lib/http";
 import { ConfigError } from "../lib/config";
 import { resolveFormError } from "../lib/errors";
 import { translate, type Translate } from "../lib/i18n";

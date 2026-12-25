@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { api, ApiError, type ReverseGeocodeResponse } from "../lib/api";
+import { locationsApi } from "../lib/locations-api";
+import { ApiError } from "../lib/http";
+import type { ReverseGeocodeResponse } from "../lib/location-types";
 import type { Language } from "../lib/i18n";
 import { pinKeyOf, type Pin } from "../lib/location-draft";
 
@@ -19,7 +21,7 @@ export function useReverseGeocode(pin: Pin | null, language: Language): ReverseL
     const timer = setTimeout(async () => {
       let outcome: Outcome;
       try {
-        outcome = { kind: "ok", data: await api.reverseGeocode(pin.latitude, pin.longitude, language) };
+        outcome = { kind: "ok", data: await locationsApi.reverseGeocode(pin.latitude, pin.longitude, language) };
       } catch (failure) {
         outcome = failure instanceof ApiError && failure.status === 404 ? { kind: "notFound" } : { kind: "failed" };
       }

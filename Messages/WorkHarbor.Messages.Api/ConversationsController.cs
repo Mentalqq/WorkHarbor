@@ -26,8 +26,7 @@ public sealed class ConversationsController : ControllerBase
     public async Task<ActionResult<ConversationPageResponse>> List(
         [FromQuery] ListConversationsRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var page = await _queries.ListAsync(
             userId, request.Page ?? 1, request.PageSize ?? ListConversationsRequest.DefaultPageSize, cancellationToken);
@@ -38,8 +37,7 @@ public sealed class ConversationsController : ControllerBase
     [HttpGet("unread-count")]
     public async Task<ActionResult<UnreadCountResponse>> UnreadCount(CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         return new UnreadCountResponse(await _queries.CountUnreadAsync(userId, cancellationToken));
     }
@@ -48,8 +46,7 @@ public sealed class ConversationsController : ControllerBase
     public async Task<ActionResult<MessageThreadResponse>> Messages(
         Guid bookingId, [FromQuery] ListMessagesRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         var thread = await _queries.GetMessagesAsync(
             userId, bookingId, request.After, request.Before, request.Limit ?? ListMessagesRequest.DefaultLimit,
@@ -64,8 +61,7 @@ public sealed class ConversationsController : ControllerBase
     public async Task<ActionResult<MessageResponse>> Send(
         Guid bookingId, SendMessageRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         // ValidationActionFilter has already rejected a missing id or body.
         var message = await _sending.SendAsync(
@@ -81,8 +77,7 @@ public sealed class ConversationsController : ControllerBase
     public async Task<IActionResult> MarkRead(
         Guid bookingId, MarkReadRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         await _readMarks.MarkReadAsync(userId, bookingId, request.Sequence.GetValueOrDefault(), cancellationToken);
         return NoContent();

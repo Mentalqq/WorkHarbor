@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { HoursForm } from "../components/setup/HoursForm";
-import { ApiError } from "../lib/api";
+import { ApiError } from "../lib/http";
 import { LanguageProvider } from "../lib/language";
 import { specialistApi } from "../lib/specialist-api";
 import { user as mockUser } from "../test-support/fixtures";

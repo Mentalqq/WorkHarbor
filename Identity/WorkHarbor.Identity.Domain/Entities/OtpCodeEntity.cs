@@ -23,6 +23,8 @@ public sealed class OtpCodeEntity : BaseEntity
     // Set both when a code is redeemed and when a newer request supersedes it.
     public DateTime? ConsumedAt { get; private set; }
 
+    public DateTime? RedeemedAt { get; private set; }
+
     private OtpCodeEntity(string phone, string codeHash, DateTime expiresAt)
     {
         Phone = phone;
@@ -49,12 +51,13 @@ public sealed class OtpCodeEntity : BaseEntity
 
     public void RegisterFailedAttempt() => Attempts++;
 
-    public void Consume(DateTime now)
+    public void Redeem(DateTime now)
     {
         if (!IsUsable(now))
             throw new DomainRuleViolationException("The code is no longer usable.");
 
         ConsumedAt = now;
+        RedeemedAt = now;
     }
 
     public void Invalidate(DateTime now) => ConsumedAt ??= now;

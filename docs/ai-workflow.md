@@ -24,8 +24,9 @@ flowchart LR
 3. **Split roles.** A stronger model plans and reviews. A faster model writes the code, using agents specialised in .NET,
    React Native and testing. The reviewer agent has no editing tools, so it reports problems instead of quietly fixing
    them.
-4. **Automatic checks.** Architecture tests enforce module boundaries, nullable warnings are errors, and CI runs the
-   build, the backend and app tests, the app linter and the typecheck.
+4. **Automatic checks.** Architecture tests enforce module boundaries, and every compiler or analyzer warning fails the
+   build. CI runs the backend and app tests, the app linter and the typecheck, then starts the real API and tests it over
+   HTTP.
 
 ## Decisions a prompt alone would not have made
 

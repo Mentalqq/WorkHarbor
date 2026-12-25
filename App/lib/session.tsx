@@ -1,20 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import {
-  api,
-  endSession,
-  loadStoredTokens,
-  onSessionLost,
-  storeSession,
-  type AuthProvider,
-  type CurrentUserResponse,
-  type ExternalProviderName,
-  type SessionResponse,
-} from "./api";
+import { accountApi } from "./account-api";
+import { endSession, loadStoredTokens, onSessionLost, storeSession } from "./token-session";
+import type { AuthProvider, CurrentUserResponse, ExternalProviderName, SessionResponse } from "./account-types";
 import { getExternalProvider } from "./auth";
+import { ApiError } from "./http";
 
 type SessionState =
   | { status: "loading"; user: null }
   | { status: "signedOut"; user: null }
+  // Tokens are stored but the server could not say whose they are.
+  | { status: "unreachable"; user: null; error: unknown }
   | { status: "signedIn"; user: CurrentUserResponse };
 
 type SessionContextValue = SessionState & {
@@ -23,6 +18,7 @@ type SessionContextValue = SessionState & {
   updateUser: (user: CurrentUserResponse) => void;
   refreshUser: () => Promise<void>;
   signOut: () => Promise<void>;
+  retryRestore: () => void;
 };
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -57,31 +53,42 @@ export function registrationStep(provider: AuthProvider, step: "role" | "locatio
   return { current: step === "role" ? total - 1 : total, total };
 }
 
-export function SessionProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<SessionState>({ status: "loading", user: null });
+const signedOutState: SessionState = { status: "signedOut", user: null };
+const loadingState: SessionState = { status: "loading", user: null };
 
-  const signedOut = useCallback(() => setState({ status: "signedOut", user: null }), []);
+async function restore(): Promise<SessionState> {
+  // An unreadable token store counts as having no tokens.
+  if (!(await loadStoredTokens().catch(() => false))) return signedOutState;
+  try {
+    return { status: "signedIn", user: await accountApi.getMe() };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return signedOutState;
+    return { status: "unreachable", user: null, error };
+  }
+}
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<SessionState>(loadingState);
+  const [attempt, setAttempt] = useState(0);
+
+  const signedOut = useCallback(() => setState(signedOutState), []);
+
+  useEffect(() => onSessionLost(signedOut), [signedOut]);
 
   useEffect(() => {
     let cancelled = false;
-
-    async function restore() {
-      let next: SessionState = { status: "signedOut", user: null };
-      try {
-        if (await loadStoredTokens()) next = { status: "signedIn", user: await api.getMe() };
-      } catch {
-        // Unreachable server: stay signed out but keep the stored tokens so the next launch can restore.
-      }
+    void restore().then((next) => {
       if (!cancelled) setState(next);
-    }
-
-    void restore();
-    const unsubscribe = onSessionLost(signedOut);
+    });
     return () => {
       cancelled = true;
-      unsubscribe();
     };
-  }, [signedOut]);
+  }, [attempt]);
+
+  const retryRestore = useCallback(() => {
+    setState(loadingState);
+    setAttempt((count) => count + 1);
+  }, []);
 
   const startSession = useCallback(async (session: SessionResponse) => {
     await storeSession(session);
@@ -90,21 +97,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithPhone = useCallback(
-    async (phone: string, code: string) => startSession(await api.verifyOtp(phone, code)),
+    async (phone: string, code: string) => startSession(await accountApi.verifyOtp(phone, code)),
     [startSession],
   );
 
   const signInWithProvider = useCallback(
     async (provider: ExternalProviderName) => {
       const idToken = await getExternalProvider(provider).getIdToken();
-      return startSession(await api.signInExternal(provider, idToken));
+      return startSession(await accountApi.signInExternal(provider, idToken));
     },
     [startSession],
   );
 
   const updateUser = useCallback((user: CurrentUserResponse) => setState({ status: "signedIn", user }), []);
 
-  const refreshUser = useCallback(async () => updateUser(await api.getMe()), [updateUser]);
+  const refreshUser = useCallback(async () => updateUser(await accountApi.getMe()), [updateUser]);
 
   const signOut = useCallback(async () => {
     await endSession();
@@ -112,8 +119,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [signedOut]);
 
   const value = useMemo<SessionContextValue>(
-    () => ({ ...state, signInWithPhone, signInWithProvider, updateUser, refreshUser, signOut }),
-    [state, signInWithPhone, signInWithProvider, updateUser, refreshUser, signOut],
+    () => ({ ...state, signInWithPhone, signInWithProvider, updateUser, refreshUser, signOut, retryRestore }),
+    [state, signInWithPhone, signInWithProvider, updateUser, refreshUser, signOut, retryRestore],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

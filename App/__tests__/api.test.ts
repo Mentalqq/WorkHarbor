@@ -1,7 +1,7 @@
 import { deferred } from "../test-support/deferred";
 import { session, user } from "../test-support/fixtures";
 
-jest.mock("../lib/config", () => ({ ...jest.requireActual("../lib/config"), apiUrl: "http://api.test" }));
+jest.mock("../lib/config", () => ({ ...jest.requireActual("../lib/config"), apiUrl: "http://accountApi.test" }));
 jest.mock("../lib/token-storage", () => ({
   tokenStorage: { save: jest.fn(), load: jest.fn(), clear: jest.fn() },
 }));
@@ -10,7 +10,8 @@ type Call = { path: string; token: string | null; body: unknown };
 type Reply = { status: number; body?: unknown; retryAfter?: string };
 type Handler = (call: Call) => Reply | Promise<Reply>;
 
-let apiModule: typeof import("../lib/api");
+let sessionModule: typeof import("../lib/token-session");
+let accountApi: typeof import("../lib/account-api").accountApi;
 let storage: jest.Mocked<typeof import("../lib/token-storage").tokenStorage>;
 let calls: Call[];
 
@@ -19,7 +20,7 @@ function serve(handler: Handler) {
     const headers = new Map(Object.entries(init?.headers ?? {}));
     const authorization = headers.get("Authorization");
     const call: Call = {
-      path: String(input).replace("http://api.test", ""),
+      path: String(input).replace("http://accountApi.test", ""),
       token: typeof authorization === "string" ? authorization.replace("Bearer ", "") : null,
       body: typeof init?.body === "string" ? JSON.parse(init.body) : null,
     };
@@ -47,10 +48,11 @@ const flush = () => new Promise<void>((resolve) => setImmediate(() => resolve())
 
 beforeEach(async () => {
   jest.resetModules();
-  apiModule = jest.requireActual<typeof import("../lib/api")>("../lib/api");
+  sessionModule = jest.requireActual<typeof import("../lib/token-session")>("../lib/token-session");
+  accountApi = jest.requireActual<typeof import("../lib/account-api")>("../lib/account-api").accountApi;
   storage = jest.mocked(jest.requireMock<typeof import("../lib/token-storage")>("../lib/token-storage").tokenStorage);
   calls = [];
-  await apiModule.storeSession(session("old"));
+  await sessionModule.storeSession(session("old"));
   storage.save.mockClear();
 });
 
@@ -58,7 +60,7 @@ describe("refresh on 401", () => {
   it("refreshes once, stores the new tokens and retries the request", async () => {
     serve(expiredThenRenewed);
 
-    await expect(apiModule.api.getMe()).resolves.toEqual(user);
+    await expect(accountApi.getMe()).resolves.toEqual(user);
 
     expect(calls.map((call) => [call.path, call.token])).toEqual([
       ["/api/users/me", "access-old"],
@@ -72,7 +74,7 @@ describe("refresh on 401", () => {
   it("shares one refresh between parallel 401s", async () => {
     serve(expiredThenRenewed);
 
-    await Promise.all([apiModule.api.getMe(), apiModule.api.getMe()]);
+    await Promise.all([accountApi.getMe(), accountApi.getMe()]);
 
     expect(callsTo("/api/auth/refresh")).toHaveLength(1);
   });
@@ -80,9 +82,9 @@ describe("refresh on 401", () => {
   it("clears the session and reports it lost when the refresh is rejected", async () => {
     serve(() => ({ status: 401 }));
     const lost = jest.fn();
-    apiModule.onSessionLost(lost);
+    sessionModule.onSessionLost(lost);
 
-    await expect(apiModule.api.getMe()).rejects.toMatchObject({ status: 401 });
+    await expect(accountApi.getMe()).rejects.toMatchObject({ status: 401 });
 
     expect(storage.clear).toHaveBeenCalled();
     expect(lost).toHaveBeenCalledTimes(1);
@@ -91,9 +93,9 @@ describe("refresh on 401", () => {
   it("loses the session when the retry is rejected too", async () => {
     serve(({ path }) => (path === "/api/auth/refresh" ? { status: 200, body: session("new") } : { status: 401 }));
     const lost = jest.fn();
-    apiModule.onSessionLost(lost);
+    sessionModule.onSessionLost(lost);
 
-    await expect(apiModule.api.getMe()).rejects.toMatchObject({ status: 401 });
+    await expect(accountApi.getMe()).rejects.toMatchObject({ status: 401 });
 
     expect(lost).toHaveBeenCalledTimes(1);
   });
@@ -104,10 +106,10 @@ describe("refresh on 401", () => {
       return { status: 401 };
     });
     const lost = jest.fn();
-    apiModule.onSessionLost(lost);
+    sessionModule.onSessionLost(lost);
 
-    await expect(apiModule.api.getMe()).rejects.toMatchObject({ status: 0 });
-    await expect(apiModule.api.getMe()).rejects.toMatchObject({ status: 0 });
+    await expect(accountApi.getMe()).rejects.toMatchObject({ status: 0 });
+    await expect(accountApi.getMe()).rejects.toMatchObject({ status: 0 });
 
     expect(storage.clear).not.toHaveBeenCalled();
     expect(lost).not.toHaveBeenCalled();
@@ -120,7 +122,7 @@ describe("signing out", () => {
     const logout = deferred<Reply>();
     serve(() => logout.promise);
 
-    await apiModule.endSession();
+    await sessionModule.endSession();
 
     expect(storage.clear).toHaveBeenCalled();
     expect(calls).toEqual([{ path: "/api/auth/logout", token: "access-old", body: null }]);
@@ -133,7 +135,7 @@ describe("signing out", () => {
       return token === "access-new" ? { status: 204 } : { status: 401 };
     });
 
-    await apiModule.endSession();
+    await sessionModule.endSession();
     await flush();
 
     expect(calls.map((call) => [call.path, call.token])).toEqual([
@@ -154,13 +156,13 @@ describe("signing out", () => {
       return path === "/api/auth/logout" ? { status: 204 } : { status: 401 };
     });
     const lost = jest.fn();
-    apiModule.onSessionLost(lost);
+    sessionModule.onSessionLost(lost);
 
-    const request = apiModule.api.getMe();
+    const request = accountApi.getMe();
     const rejected = expect(request).rejects.toMatchObject({ status: 401 });
     await flush();
-    await apiModule.endSession();
-    if (nextSession) await apiModule.storeSession(nextSession);
+    await sessionModule.endSession();
+    if (nextSession) await sessionModule.storeSession(nextSession);
     storage.save.mockClear();
     storage.clear.mockClear();
 
@@ -179,7 +181,7 @@ describe("errors", () => {
   it("reads the title and field errors from ProblemDetails", async () => {
     serve(() => ({ status: 400, body: { title: "Invalid", errors: { Phone: ["Bad number", 5], Code: "nope" } } }));
 
-    await expect(apiModule.api.requestOtp("+20")).rejects.toMatchObject({
+    await expect(accountApi.requestOtp("+20")).rejects.toMatchObject({
       status: 400,
       message: "Invalid",
       errors: { Phone: ["Bad number"] },
@@ -190,7 +192,7 @@ describe("errors", () => {
   it("falls back to the status when the body is not JSON", async () => {
     serve(() => ({ status: 500 }));
 
-    await expect(apiModule.api.requestOtp("+20")).rejects.toMatchObject({ message: "HTTP 500", errors: {} });
+    await expect(accountApi.requestOtp("+20")).rejects.toMatchObject({ message: "HTTP 500", errors: {} });
   });
 
   it.each([
@@ -202,6 +204,6 @@ describe("errors", () => {
   ])("status %i with Retry-After %s gives %s seconds", async (status, retryAfter, expected) => {
     serve(() => ({ status, retryAfter }));
 
-    await expect(apiModule.api.requestOtp("+20")).rejects.toMatchObject({ retryAfterSeconds: expected });
+    await expect(accountApi.requestOtp("+20")).rejects.toMatchObject({ retryAfterSeconds: expected });
   });
 });

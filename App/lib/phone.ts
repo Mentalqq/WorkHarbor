@@ -7,6 +7,8 @@ export function nationalDigits(input: string): string {
 }
 
 export function composePhone(dial: string, input: string): string | null {
-  const phone = `${dial}${nationalDigits(input)}`;
-  return E164.test(phone) ? phone : null;
+  const national = nationalDigits(input);
+  const phone = `${dial}${national}`;
+  // A dial code alone also matches E164.
+  return national && E164.test(phone) ? phone : null;
 }

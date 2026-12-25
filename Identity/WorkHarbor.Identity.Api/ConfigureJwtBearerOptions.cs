@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using WorkHarbor.Identity.Application.Auth;
+using WorkHarbor.SharedKernel.AspNetCore;
 
 namespace WorkHarbor.Identity.Api;
 
@@ -24,6 +25,17 @@ internal sealed class ConfigureJwtBearerOptions : IConfigureNamedOptions<JwtBear
     {
         // Keep claim names as issued: "sub" stays "sub" instead of being remapped to nameidentifier.
         options.MapInboundClaims = false;
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                if (context.Principal?.HasUserId() != true)
+                    context.Fail("The token has no usable subject.");
+
+                return Task.CompletedTask;
+            },
+        };
 
         options.TokenValidationParameters = new TokenValidationParameters
         {

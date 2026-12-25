@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
+import { usePolling } from "../../hooks/use-polling";
 import { usePullToRefresh } from "../../hooks/use-pull-to-refresh";
 import type { Booking } from "../../lib/bookings-api";
 import { catalogName } from "../../lib/catalog-names";
@@ -17,6 +18,9 @@ import { SecondaryButton } from "../SecondaryButton";
 import { StepScreen } from "../StepScreen";
 import { BookingActions } from "./BookingActions";
 
+// How often an open job is checked for having become startable.
+const START_CHECK_MS = 60_000;
+
 type Props = { booking: Booking; refresh: () => Promise<void>; refreshError: unknown };
 
 export function BookingDetail({ booking, refresh, refreshError }: Props) {
@@ -25,6 +29,8 @@ export function BookingDetail({ booking, refresh, refreshError }: Props) {
   const { user } = useSession();
   const refreshControl = usePullToRefresh(refresh);
   const { otherParty, service, timeZoneId } = booking;
+  const waitingToStart = booking.myRole === "specialist" && booking.status === "confirmed" && !booking.canStart;
+  usePolling(refresh, waitingToStart ? START_CHECK_MS : null, false);
   const name = otherParty.fullName ?? t("bookings.unnamed");
 
   const end = ` - \u2066${formatClock(booking.endsAt, timeZoneId)}\u2069`;

@@ -2,7 +2,7 @@ using WorkHarbor.Bookings.Domain.Rules;
 
 namespace WorkHarbor.Bookings.Domain.Scheduling;
 
-// Listing free times and accepting a new booking both go through here, so they cannot disagree.
+// Listing free times and accepting a new booking both go through here, so they can not dissagree.
 public static class FreeStartTimes
 {
     public static IReadOnlyList<TimeRange> Calculate(

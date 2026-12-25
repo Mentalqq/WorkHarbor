@@ -7,7 +7,7 @@ using WorkHarbor.Identity.Domain.ValueObjects;
 
 namespace WorkHarbor.Identity.Application.Users;
 
-public sealed class UserProfileService
+public sealed partial class UserProfileService
 {
     private readonly IUserRepository _users;
     private readonly IAuthCredentialRepository _credentials;
@@ -100,7 +100,7 @@ public sealed class UserProfileService
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "Could not delete replaced profile photo {FileId}", fileId);
+            LogPhotoDeleteFailed(_logger, ex, fileId);
         }
     }
 
@@ -120,4 +120,7 @@ public sealed class UserProfileService
 
         return UserProfile.From(user, credential);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not delete replaced profile photo {FileId}")]
+    private static partial void LogPhotoDeleteFailed(ILogger logger, Exception exception, Guid fileId);
 }

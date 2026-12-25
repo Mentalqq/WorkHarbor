@@ -1,6 +1,6 @@
 import { getLocales } from "expo-localization";
 import * as Location from "expo-location";
-import type { CountryResponse } from "./api";
+import type { CountryResponse } from "./location-types";
 
 export type DevicePositionResult =
   | { status: "ok"; latitude: number; longitude: number }

@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import type { ComponentProps } from "react";
 import LocationStep from "../app/(onboarding)/location";
 import type MapDom from "../components/MapDom";
-import { api } from "../lib/api";
+import { locationsApi } from "../lib/locations-api";
 import { LanguageProvider } from "../lib/language";
 import { decodeDraft } from "../lib/location-draft";
 import { egypt, resolvedAddress, user as mockUser } from "../test-support/fixtures";
@@ -25,8 +25,8 @@ beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
 it("shows the address under the pin and passes it on", async () => {
-  jest.spyOn(api, "getCountries").mockResolvedValue([egypt]);
-  jest.spyOn(api, "reverseGeocode").mockResolvedValue(resolvedAddress);
+  jest.spyOn(locationsApi, "getCountries").mockResolvedValue([egypt]);
+  jest.spyOn(locationsApi, "reverseGeocode").mockResolvedValue(resolvedAddress);
   await render(<LocationStep />, { wrapper: LanguageProvider });
   await act(() => jest.advanceTimersByTimeAsync(0));
 

@@ -21,7 +21,7 @@ public sealed class BookingsExceptionHandler : ProblemExceptionHandler
         ServiceNotFoundException => (StatusCodes.Status404NotFound, "Service not found."),
         BookingActionNotAllowedException or SpecialistNotBookableException or ClientAddressMissingException
             or TooManyOpenHoldsException or StartTimeUnavailableException or BookingOverlapException
-            or AnotherJobInProgressException => (StatusCodes.Status409Conflict, "Conflict."),
+            or AnotherJobInProgressException or BookingStartTooEarlyException => (StatusCodes.Status409Conflict, "Conflict."),
         _ => null,
     };
 }

@@ -38,7 +38,7 @@ function createStyles(theme: Theme) {
     button: {
       height: size.controlTall,
       borderRadius: radius.control,
-      backgroundColor: color.accent,
+      backgroundColor: color.accentFill,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",

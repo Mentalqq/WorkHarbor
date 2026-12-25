@@ -10,5 +10,5 @@ public interface ISpecialistLookup
     Task<SpecialistServiceLookupResult?> FindServiceAsync(Guid specialistId, Guid serviceId, CancellationToken cancellationToken);
 
     // Clipped to the specialist's local day; empty for an unknown specialist.
-    Task<IReadOnlyList<WorkingInterval>> GetWorkingIntervalsAsync(Guid specialistId, DateOnly date, CancellationToken cancellationToken);
+    Task<IReadOnlyList<WorkingInterval>> GetWorkingIntervalsAsync(Guid specialistId, DateOnly localDate, CancellationToken cancellationToken);
 }

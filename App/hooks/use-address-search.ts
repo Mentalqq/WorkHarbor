@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { api, type AddressSearchResult } from "../lib/api";
+import { locationsApi } from "../lib/locations-api";
+import type { AddressSearchResult } from "../lib/location-types";
 import type { Language } from "../lib/i18n";
 
 const MIN_SEARCH_LENGTH = 3;
@@ -28,7 +29,7 @@ export function useAddressSearch(language: Language) {
     let found: AddressSearchResult[] = [];
     let didFail = false;
     try {
-      found = await api.searchAddress(text, language, null);
+      found = await locationsApi.searchAddress(text, language, null);
     } catch {
       didFail = true;
     }

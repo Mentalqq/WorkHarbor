@@ -47,7 +47,7 @@ function createStyles(theme: Theme) {
       justifyContent: "center",
       borderRadius: radius.control,
     },
-    segmentSelected: { backgroundColor: color.accent },
+    segmentSelected: { backgroundColor: color.accentFill },
     label: { ...typography.label, color: color.muted },
     labelSelected: { color: color.onAccent },
   });

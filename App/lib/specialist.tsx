@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ApiError } from "./api";
+import { ApiError } from "./http";
 import { useSession } from "./session";
 import { specialistApi, type SpecialistProfile } from "./specialist-api";
 

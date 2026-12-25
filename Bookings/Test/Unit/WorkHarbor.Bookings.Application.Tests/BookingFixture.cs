@@ -43,7 +43,7 @@ internal sealed class BookingFixture
             .Returns(call => call.Args().OfType<IReadOnlyCollection<Guid>>().Single()
                 .ToDictionary(id => id, id => new AccountCard(id, "Name", null, null)));
 
-        Views = new BookingViewBuilder(Accounts);
+        Views = new BookingViewBuilder(Accounts, Repository);
         FreeTimes = new FreeTimeService(Repository, Specialists, Clock);
         Creation = new BookingCreationService(Repository, UnitOfWork, Specialists, Accounts, FreeTimes, Views, Clock);
         Actions = new BookingActionService(Repository, UnitOfWork, Views, Clock);

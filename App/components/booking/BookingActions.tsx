@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { useAction } from "../../hooks/use-action";
-import { ApiError } from "../../lib/api";
+import { ApiError } from "../../lib/http";
 import { actionsFor, type BookingAction } from "../../lib/booking-actions";
 import { bookingsApi, type Booking } from "../../lib/bookings-api";
 import { errorMessage } from "../../lib/errors";
@@ -60,8 +60,12 @@ export function BookingActions({ booking, refresh }: { booking: Booking; refresh
       {actionsFor(booking.myRole, booking.status).map((action) => {
         const Button =
           action === "accept" || action === "start" || action === "complete" ? PrimaryButton : SecondaryButton;
+        const tooEarly = action === "start" && !booking.canStart;
         return (
-          <Button key={action} label={t(`booking.action.${action}`)} onPress={() => press(action)} disabled={busy} />
+          <Fragment key={action}>
+            <Button label={t(`booking.action.${action}`)} onPress={() => press(action)} disabled={busy || tooEarly} />
+            {tooEarly ? <Text style={styles.hint}>{t("booking.startHint")}</Text> : null}
+          </Fragment>
         );
       })}
       {sheet === "accept" ? (
@@ -92,5 +96,6 @@ export function BookingActions({ booking, refresh }: { booking: Booking; refresh
 function createStyles(theme: Theme) {
   return StyleSheet.create({
     changed: { ...typography.bodyBold, color: theme.color.error },
+    hint: { ...typography.footnote, color: theme.color.muted },
   });
 }

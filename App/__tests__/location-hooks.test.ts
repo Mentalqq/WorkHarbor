@@ -3,7 +3,9 @@ import { useAddressSearch } from "../hooks/use-address-search";
 import { useCountries } from "../hooks/use-countries";
 import { useMapPin } from "../hooks/use-map-pin";
 import { useReverseGeocode } from "../hooks/use-reverse-geocode";
-import { api, ApiError, type AddressSearchResult, type ReverseGeocodeResponse } from "../lib/api";
+import { locationsApi } from "../lib/locations-api";
+import { ApiError } from "../lib/http";
+import type { AddressSearchResult, ReverseGeocodeResponse } from "../lib/location-types";
 import type { Language } from "../lib/i18n";
 import type { Pin } from "../lib/location-draft";
 import { deferred } from "../test-support/deferred";
@@ -25,7 +27,7 @@ function renderReverse() {
 
 describe("useReverseGeocode", () => {
   it("looks up only the pin that stayed still for 500 ms", async () => {
-    const lookup = jest.spyOn(api, "reverseGeocode").mockResolvedValue(resolvedAddress);
+    const lookup = jest.spyOn(locationsApi, "reverseGeocode").mockResolvedValue(resolvedAddress);
     const { result, rerender } = await renderReverse();
 
     await advance(499);
@@ -42,7 +44,7 @@ describe("useReverseGeocode", () => {
   it("ignores a response for a pin that has since moved", async () => {
     const slow = deferred<ReverseGeocodeResponse>();
     const current = { ...resolvedAddress, address: "Current" };
-    jest.spyOn(api, "reverseGeocode").mockReturnValueOnce(slow.promise).mockResolvedValueOnce(current);
+    jest.spyOn(locationsApi, "reverseGeocode").mockReturnValueOnce(slow.promise).mockResolvedValueOnce(current);
     const { result, rerender } = await renderReverse();
 
     await advance(500);
@@ -54,7 +56,7 @@ describe("useReverseGeocode", () => {
   });
 
   it("looks the pin up again when the language changes", async () => {
-    const lookup = jest.spyOn(api, "reverseGeocode").mockResolvedValue(resolvedAddress);
+    const lookup = jest.spyOn(locationsApi, "reverseGeocode").mockResolvedValue(resolvedAddress);
     const { result, rerender } = await renderReverse();
     await advance(500);
 
@@ -70,7 +72,7 @@ describe("useReverseGeocode", () => {
     [new ApiError(500, null, {}), "failed"],
     [new Error("boom"), "failed"],
   ])("reports %s as %s", async (error, kind) => {
-    jest.spyOn(api, "reverseGeocode").mockRejectedValue(error);
+    jest.spyOn(locationsApi, "reverseGeocode").mockRejectedValue(error);
     const { result } = await renderReverse();
 
     await advance(500);
@@ -90,7 +92,7 @@ describe("useAddressSearch", () => {
   }
 
   it("does not search for fewer than three characters, and clears the hint on typing", async () => {
-    const searchAddress = jest.spyOn(api, "searchAddress");
+    const searchAddress = jest.spyOn(locationsApi, "searchAddress");
     const { result } = await renderHook(() => useAddressSearch("en"));
 
     await search("  ab  ", result);
@@ -102,7 +104,7 @@ describe("useAddressSearch", () => {
   });
 
   it("opens the sheet with results for the trimmed text", async () => {
-    const searchAddress = jest.spyOn(api, "searchAddress").mockResolvedValue([match]);
+    const searchAddress = jest.spyOn(locationsApi, "searchAddress").mockResolvedValue([match]);
     const { result } = await renderHook(() => useAddressSearch("ar"));
 
     await search(" abc ", result);
@@ -112,7 +114,7 @@ describe("useAddressSearch", () => {
   });
 
   it("opens the sheet in the failed state", async () => {
-    jest.spyOn(api, "searchAddress").mockRejectedValue(new ApiError(0, null, {}));
+    jest.spyOn(locationsApi, "searchAddress").mockRejectedValue(new ApiError(0, null, {}));
     const { result } = await renderHook(() => useAddressSearch("en"));
 
     await search("abc", result);
@@ -122,7 +124,7 @@ describe("useAddressSearch", () => {
 
   it("ignores an older search that answers last", async () => {
     const slow = deferred<AddressSearchResult[]>();
-    jest.spyOn(api, "searchAddress").mockReturnValueOnce(slow.promise).mockResolvedValueOnce([match]);
+    jest.spyOn(locationsApi, "searchAddress").mockReturnValueOnce(slow.promise).mockResolvedValueOnce([match]);
     const { result } = await renderHook(() => useAddressSearch("en"));
 
     await search("old text", result);
@@ -139,7 +141,7 @@ describe("useCountries", () => {
     ["the list is empty", () => Promise.resolve([])],
   ])("fails when %s and recovers on retry", async (_name, firstAttempt) => {
     const retried = deferred<(typeof egypt)[]>();
-    jest.spyOn(api, "getCountries").mockImplementationOnce(firstAttempt).mockReturnValueOnce(retried.promise);
+    jest.spyOn(locationsApi, "getCountries").mockImplementationOnce(firstAttempt).mockReturnValueOnce(retried.promise);
     const { result } = await renderHook(() => useCountries());
     await advance(0);
     expect(result.current).toMatchObject({ countries: null, failed: true });

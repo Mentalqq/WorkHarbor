@@ -5,7 +5,7 @@ import { ErrorState } from "../../components/ErrorState";
 import { LoadingView } from "../../components/LoadingView";
 import { useRefreshOnFocus } from "../../hooks/use-refresh-on-focus";
 import { useResource } from "../../hooks/use-resource";
-import { ApiError } from "../../lib/api";
+import { ApiError } from "../../lib/http";
 import { bookingsApi } from "../../lib/bookings-api";
 import { useTranslation } from "../../lib/language";
 

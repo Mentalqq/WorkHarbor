@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { FlatList, KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useChat } from "../../hooks/use-chat";
-import { ApiError } from "../../lib/api";
+import { ApiError } from "../../lib/http";
 import { formatSentAt } from "../../lib/dates";
 import { errorMessage } from "../../lib/errors";
 import { useTranslation } from "../../lib/language";
@@ -53,7 +53,7 @@ export function ChatThread({ bookingId }: { bookingId: string }) {
     failed: item.failed,
     onRetry: item.failed ? () => chat.retry(item.clientMessageId) : undefined,
   }));
-  // Newest first: an inverted list starts at the bottom and reaches its "end" at the oldest message.
+  // Newest first: an invertted list starts at the bottom and reaches its "end" at the oldest message.
   const rows = [...sent, ...waiting].reverse();
 
   return (

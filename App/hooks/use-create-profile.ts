@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError } from "../lib/api";
+import { locationsApi } from "../lib/locations-api";
+import { ApiError } from "../lib/http";
 import { useTranslation } from "../lib/language";
 import { useSession } from "../lib/session";
 import { useSpecialist } from "../lib/specialist";
@@ -34,7 +35,7 @@ export function useCreateProfile() {
         const match =
           latitude === null || longitude === null
             ? null
-            : await api.reverseGeocode(latitude, longitude, language).catch(() => null);
+            : await locationsApi.reverseGeocode(latitude, longitude, language).catch(() => null);
         if (match?.cityId) await create(match.cityId);
         else setNeedsCity(true);
       }),

@@ -47,7 +47,7 @@ function createStyles(theme: Theme) {
       borderRadius: radius.control,
       backgroundColor: color.surface,
     },
-    slotSelected: { backgroundColor: color.accent },
+    slotSelected: { backgroundColor: color.accentFill },
     text: { ...typography.input, color: color.ink },
     textSelected: { color: color.onAccent },
   });

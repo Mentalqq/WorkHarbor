@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "../lib/api";
+import { locationsApi, type NamedPlace } from "../lib/locations-api";
 import { cityStorage } from "../lib/city-storage";
 import { useTranslation } from "../lib/language";
-import type { NamedPlace } from "../lib/locations-api";
 import { useSession } from "../lib/session";
 
 type CityState = { status: "loading" } | { status: "pick" } | { status: "ready"; city: NamedPlace };
@@ -36,7 +35,7 @@ export function useSearchCity() {
       const match =
         latitude === null || longitude === null
           ? null
-          : await api.reverseGeocode(latitude, longitude, language).catch(() => null);
+          : await locationsApi.reverseGeocode(latitude, longitude, language).catch(() => null);
       if (cancelled) return;
       if (match?.cityId && match.cityName) choose({ id: match.cityId, name: match.cityName });
       else setState({ status: "pick" });

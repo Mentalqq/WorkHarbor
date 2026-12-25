@@ -93,8 +93,7 @@ public sealed class LocationsController : ControllerBase
     [HttpPost("city-suggestions")]
     public async Task<IActionResult> SuggestCity(CitySuggestionRequest request, CancellationToken cancellationToken)
     {
-        if (User.GetUserId() is not { } userId)
-            return Unauthorized();
+        var userId = User.GetUserId();
 
         await _suggestions.SuggestAsync(
             userId,

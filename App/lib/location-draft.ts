@@ -1,4 +1,4 @@
-import type { CountryResponse, ReverseGeocodeResponse } from "./api";
+import type { CountryResponse, ReverseGeocodeResponse } from "./location-types";
 
 export type Pin = { latitude: number; longitude: number };
 

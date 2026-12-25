@@ -1,6 +1,6 @@
 import { randomUUID } from "expo-crypto";
 import { useCallback, useRef, useState } from "react";
-import { ApiError } from "../lib/api";
+import { ApiError } from "../lib/http";
 import { highestSequence, mergeMessages, stillOutgoing, type Outgoing } from "../lib/chat";
 import { conversationsApi, MESSAGE_LIMIT, type Message } from "../lib/conversations-api";
 import { usePolling } from "./use-polling";

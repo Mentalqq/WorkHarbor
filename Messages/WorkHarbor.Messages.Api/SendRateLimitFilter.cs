@@ -18,14 +18,8 @@ public sealed class SendRateLimitFilter : IAsyncResourceFilter
 
     public async Task OnResourceExecutionAsync(ResourceExecutingContext context, ResourceExecutionDelegate next)
     {
-        // Without a subject the action itself answers 401.
-        if (context.HttpContext.User.GetUserId() is not { } userId)
-        {
-            await next();
-            return;
-        }
-
-        using var lease = _limiter.Acquire(userId);
+        // Resource filters run after authorization, so the subject is present.
+        using var lease = _limiter.Acquire(context.HttpContext.User.GetUserId());
         if (lease.IsAcquired)
         {
             await next();

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { errorMessage } from "../lib/errors";
 import { useTranslation } from "../lib/language";
@@ -5,9 +6,9 @@ import { space, useStyles, type Theme } from "../lib/theme";
 import { ErrorBanner } from "./ErrorBanner";
 import { SecondaryButton } from "./SecondaryButton";
 
-type Props = { error: unknown; onRetry: () => void; message?: string };
+type Props = { error: unknown; onRetry: () => void; message?: string; children?: ReactNode };
 
-export function ErrorState({ error, onRetry, message }: Props) {
+export function ErrorState({ error, onRetry, message, children }: Props) {
   const { t } = useTranslation();
   const { styles } = useStyles(createStyles);
 
@@ -15,6 +16,7 @@ export function ErrorState({ error, onRetry, message }: Props) {
     <View style={styles.container}>
       <ErrorBanner message={message ?? errorMessage(error, t)} />
       <SecondaryButton label={t("common.retry")} onPress={onRetry} />
+      {children}
     </View>
   );
 }

@@ -7,7 +7,7 @@ using WorkHarbor.Locations.Infrastructure.Persistence;
 namespace WorkHarbor.Locations.Infrastructure.Import;
 
 // Development only, like DatabaseMigrationHostedService; a deployed environment seeds reference data out of band.
-public sealed class GeoNamesSeedHostedService : IHostedService
+public sealed partial class GeoNamesSeedHostedService : IHostedService
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _environment;
@@ -34,10 +34,16 @@ public sealed class GeoNamesSeedHostedService : IHostedService
             return;
 
         var importer = scope.ServiceProvider.GetRequiredService<GeoNamesImportService>();
-        _logger.LogInformation("Seeding Locations reference data from GeoNames...");
+        LogSeeding(_logger);
         await importer.ImportAsync(cancellationToken);
-        _logger.LogInformation("Locations reference data seeding complete.");
+        LogSeeded(_logger);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeding Locations reference data from GeoNames...")]
+    private static partial void LogSeeding(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Locations reference data seeding complete.")]
+    private static partial void LogSeeded(ILogger logger);
 }
