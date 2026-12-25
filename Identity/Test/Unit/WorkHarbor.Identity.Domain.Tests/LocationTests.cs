@@ -1,4 +1,4 @@
-using WorkHarbor.Identity.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 using WorkHarbor.Identity.Domain.ValueObjects;
 
 namespace WorkHarbor.Identity.Domain.Tests;

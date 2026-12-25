@@ -1,5 +1,5 @@
 using WorkHarbor.Notifications.Domain.Enums;
-using WorkHarbor.Notifications.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 using WorkHarbor.SharedKernel;
 
 namespace WorkHarbor.Notifications.Domain.Entities;

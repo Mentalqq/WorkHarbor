@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
-using WorkHarbor.Identity.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 using WorkHarbor.Identity.Domain.ValueObjects;
 using WorkHarbor.SharedKernel;
 

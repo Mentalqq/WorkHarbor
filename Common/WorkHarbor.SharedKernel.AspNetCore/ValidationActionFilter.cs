@@ -6,8 +6,6 @@ using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace WorkHarbor.SharedKernel.AspNetCore;
 
-// Shared with WorkHarbor.Identity.Api.ValidationActionFilter (pre-existing, module-local copy); this module's
-// Api project cannot reference Identity.Api directly, so the second consumer gets this shared copy.
 public sealed class ValidationActionFilter : IAsyncActionFilter
 {
     private readonly ProblemDetailsFactory _problemDetailsFactory;

@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using WorkHarbor.Files.Application;
+using WorkHarbor.SharedKernel.Persistence;
 
 namespace WorkHarbor.Files.Infrastructure.Persistence;
 
@@ -12,17 +12,6 @@ public sealed class FilesUnitOfWork : IFilesUnitOfWork
         _db = db;
     }
 
-    // The tracker is cleared on failure: a rejected entity would make any later save in this scope throw again.
-    public async Task SaveChangesAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException ex)
-        {
-            _db.ChangeTracker.Clear();
-            throw new ConcurrencyConflictException(ex);
-        }
-    }
+    public Task SaveChangesAsync(CancellationToken cancellationToken) =>
+        _db.SaveChangesTranslatingConflictsAsync(cancellationToken);
 }

@@ -2,19 +2,19 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using WorkHarbor.Files.Infrastructure.Persistence;
 
-namespace WorkHarbor.Files.Infrastructure.Startup;
+namespace WorkHarbor.SharedKernel.Persistence;
 
 // Development only; a deployed environment applies migrations out of band (reviewed SQL).
-public sealed class DatabaseMigrationHostedService : IHostedService
+public sealed class ModuleDatabaseMigrationHostedService<TContext> : IHostedService
+    where TContext : DbContext
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _environment;
-    private readonly ILogger<DatabaseMigrationHostedService> _logger;
+    private readonly ILogger<TContext> _logger;
 
-    public DatabaseMigrationHostedService(
-        IServiceProvider serviceProvider, IHostEnvironment environment, ILogger<DatabaseMigrationHostedService> logger)
+    public ModuleDatabaseMigrationHostedService(
+        IServiceProvider serviceProvider, IHostEnvironment environment, ILogger<TContext> logger)
     {
         _serviceProvider = serviceProvider;
         _environment = environment;
@@ -27,11 +27,11 @@ public sealed class DatabaseMigrationHostedService : IHostedService
             return;
 
         using var scope = _serviceProvider.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<FilesModuleDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TContext>();
 
         if (db.Database.HasPendingModelChanges())
             throw new InvalidOperationException(
-                $"Model changed, run: dotnet ef migrations add <Name> --context {nameof(FilesModuleDbContext)}");
+                $"Model changed, run: dotnet ef migrations add <Name> --context {typeof(TContext).Name}");
 
         var pending = (await db.Database.GetPendingMigrationsAsync(cancellationToken)).ToList();
         await db.Database.MigrateAsync(cancellationToken);

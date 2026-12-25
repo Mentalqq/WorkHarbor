@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using WorkHarbor.Identity.Application;
 using WorkHarbor.Identity.Application.Auth;
 using WorkHarbor.Identity.Infrastructure.Persistence.Configurations;
@@ -15,22 +14,8 @@ public sealed class IdentityUnitOfWork : IIdentityUnitOfWork
         _db = db;
     }
 
-    // The tracker is cleared on failure: a rejected Added entity would make any later save in this scope throw again.
-    public async Task SaveChangesAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException ex)
-        {
-            _db.ChangeTracker.Clear();
-            throw new ConcurrencyConflictException(ex);
-        }
-        catch (DbUpdateException ex) when (ex.IsUniqueViolationOn(AuthCredentialEntityConfiguration.UniqueIdentityIndexName))
-        {
-            _db.ChangeTracker.Clear();
-            throw new DuplicateAuthCredentialException(ex);
-        }
-    }
+    public Task SaveChangesAsync(CancellationToken cancellationToken) =>
+        _db.SaveChangesTranslatingConflictsAsync(
+            cancellationToken,
+            (AuthCredentialEntityConfiguration.UniqueIdentityIndexName, ex => new DuplicateAuthCredentialException(ex)));
 }

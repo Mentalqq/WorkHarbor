@@ -1,6 +1,7 @@
 using WorkHarbor.Identity.Application.Users;
 using WorkHarbor.Identity.Domain.Entities;
 using WorkHarbor.SharedKernel.Time;
+using WorkHarbor.SharedKernel.Exceptions;
 
 namespace WorkHarbor.Identity.Application.Auth;
 

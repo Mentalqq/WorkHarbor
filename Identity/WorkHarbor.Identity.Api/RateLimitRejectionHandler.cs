@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using WorkHarbor.SharedKernel.AspNetCore;
 
 namespace WorkHarbor.Identity.Api;
 

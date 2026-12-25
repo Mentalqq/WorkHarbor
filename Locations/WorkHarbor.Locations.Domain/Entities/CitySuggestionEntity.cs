@@ -1,4 +1,4 @@
-using WorkHarbor.Locations.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 using WorkHarbor.SharedKernel;
 using WorkHarbor.SharedKernel.Geo;
 
@@ -30,8 +30,7 @@ public sealed class CitySuggestionEntity : BaseEntity
     public static CitySuggestionEntity Create(
         string? countryCode, string? name, double latitude, double longitude, Guid requestedByUserId)
     {
-        var code = countryCode?.Trim().ToUpperInvariant();
-        if (code is not { Length: 2 } || !code.All(char.IsAsciiLetterUpper))
+        if (!IsoCountryCode.TryNormalize(countryCode, out var code))
             throw new DomainRuleViolationException("Country code must be two letters (ISO 3166-1 alpha-2).");
 
         var trimmedName = name?.Trim();

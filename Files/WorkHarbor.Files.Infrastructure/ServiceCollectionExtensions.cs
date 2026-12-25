@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -9,7 +8,6 @@ using WorkHarbor.Files.Application.Photos;
 using WorkHarbor.Files.Infrastructure.Persistence;
 using WorkHarbor.Files.Infrastructure.Persistence.Repositories;
 using WorkHarbor.Files.Infrastructure.Photos;
-using WorkHarbor.Files.Infrastructure.Startup;
 using WorkHarbor.Files.Infrastructure.Sweep;
 
 namespace WorkHarbor.Files.Infrastructure;
@@ -22,14 +20,8 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddFilesInfrastructure(
         this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        services.AddDbContext<FilesModuleDbContext>(options =>
-        {
-            var connectionString = configuration.GetConnectionString(ConnectionStringName)
-                ?? throw new InvalidOperationException($"Missing connection string '{ConnectionStringName}'.");
-
-            options.UseModuleNpgsql<FilesModuleDbContext>(connectionString, FilesModuleDbContext.Schema);
-        });
-        services.AddHealthChecks().AddDbContextCheck<FilesModuleDbContext>();
+        services.AddModuleDbContext<FilesModuleDbContext>(
+            configuration, ConnectionStringName, FilesModuleDbContext.Schema);
 
         services.AddScoped<IPublicPhotoRepository, PublicPhotoRepository>();
         services.AddScoped<IFilesUnitOfWork, FilesUnitOfWork>();
@@ -42,7 +34,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
 
         // Hosted services start in registration order: migration first, then the sweep that depends on the schema existing.
-        services.AddHostedService<DatabaseMigrationHostedService>();
+        services.AddHostedService<ModuleDatabaseMigrationHostedService<FilesModuleDbContext>>();
         services.AddHostedService<OrphanSweepHostedService>();
 
         return services;

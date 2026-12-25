@@ -1,4 +1,4 @@
-using WorkHarbor.Locations.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 using WorkHarbor.SharedKernel;
 using WorkHarbor.SharedKernel.Geo;
 

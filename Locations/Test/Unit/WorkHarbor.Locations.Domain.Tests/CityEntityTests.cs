@@ -1,5 +1,5 @@
 using WorkHarbor.Locations.Domain.Entities;
-using WorkHarbor.Locations.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 
 namespace WorkHarbor.Locations.Domain.Tests;
 

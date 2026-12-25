@@ -1,4 +1,4 @@
-using WorkHarbor.Locations.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 using WorkHarbor.SharedKernel;
 using WorkHarbor.SharedKernel.Geo;
 
@@ -56,8 +56,7 @@ public sealed class CountryEntity : BaseEntity
         double defaultZoom,
         bool isEnabled)
     {
-        var code = isoCode?.Trim().ToUpperInvariant();
-        if (code is not { Length: 2 } || !code.All(char.IsAsciiLetterUpper))
+        if (!IsoCountryCode.TryNormalize(isoCode, out var code))
             throw new DomainRuleViolationException("Country ISO code must be two letters (ISO 3166-1 alpha-2).");
 
         var trimmedName = name?.Trim();

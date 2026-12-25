@@ -1,4 +1,4 @@
-using WorkHarbor.Identity.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 using WorkHarbor.SharedKernel.Geo;
 
 namespace WorkHarbor.Identity.Domain.ValueObjects;
@@ -56,8 +56,7 @@ public sealed class Location
         string? postalCode,
         bool isAddressPrivate)
     {
-        var code = countryCode?.Trim().ToUpperInvariant();
-        if (code is not { Length: 2 } || !code.All(char.IsAsciiLetterUpper))
+        if (!IsoCountryCode.TryNormalize(countryCode, out var code))
             throw new DomainRuleViolationException("Country code must be two letters (ISO 3166-1 alpha-2).");
 
         var trimmedCity = city?.Trim();

@@ -2,6 +2,7 @@ using WorkHarbor.Identity.Application.Auth;
 using WorkHarbor.Identity.Application.Users;
 using WorkHarbor.Identity.Domain.Entities;
 using WorkHarbor.SharedKernel.Time;
+using WorkHarbor.SharedKernel.Exceptions;
 using static WorkHarbor.Identity.Application.Tests.TestData;
 
 namespace WorkHarbor.Identity.Application.Tests;

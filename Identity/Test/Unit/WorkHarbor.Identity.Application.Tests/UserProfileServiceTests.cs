@@ -4,7 +4,7 @@ using WorkHarbor.Identity.Application.Auth;
 using WorkHarbor.Identity.Application.Users;
 using WorkHarbor.Identity.Domain.Entities;
 using WorkHarbor.Identity.Domain.Enums;
-using WorkHarbor.Identity.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 
 namespace WorkHarbor.Identity.Application.Tests;
 

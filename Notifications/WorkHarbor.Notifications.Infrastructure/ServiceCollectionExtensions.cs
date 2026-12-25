@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -7,7 +6,6 @@ using WorkHarbor.Notifications.Application;
 using WorkHarbor.Notifications.Application.Preferences;
 using WorkHarbor.Notifications.Infrastructure.Persistence;
 using WorkHarbor.Notifications.Infrastructure.Persistence.Repositories;
-using WorkHarbor.Notifications.Infrastructure.Startup;
 
 namespace WorkHarbor.Notifications.Infrastructure;
 
@@ -19,19 +17,13 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddNotificationsInfrastructure(
         this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        services.AddDbContext<NotificationsModuleDbContext>(options =>
-        {
-            var connectionString = configuration.GetConnectionString(ConnectionStringName)
-                ?? throw new InvalidOperationException($"Missing connection string '{ConnectionStringName}'.");
-
-            options.UseModuleNpgsql<NotificationsModuleDbContext>(connectionString, NotificationsModuleDbContext.Schema);
-        });
-        services.AddHealthChecks().AddDbContextCheck<NotificationsModuleDbContext>();
+        services.AddModuleDbContext<NotificationsModuleDbContext>(
+            configuration, ConnectionStringName, NotificationsModuleDbContext.Schema);
 
         services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
         services.AddScoped<INotificationsUnitOfWork, NotificationsUnitOfWork>();
 
-        services.AddHostedService<DatabaseMigrationHostedService>();
+        services.AddHostedService<ModuleDatabaseMigrationHostedService<NotificationsModuleDbContext>>();
 
         return services;
     }

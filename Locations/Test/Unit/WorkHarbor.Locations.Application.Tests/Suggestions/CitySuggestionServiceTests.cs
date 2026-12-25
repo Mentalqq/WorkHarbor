@@ -1,6 +1,6 @@
 using WorkHarbor.Locations.Application.Suggestions;
 using WorkHarbor.Locations.Domain.Entities;
-using WorkHarbor.Locations.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 
 namespace WorkHarbor.Locations.Application.Tests.Suggestions;
 

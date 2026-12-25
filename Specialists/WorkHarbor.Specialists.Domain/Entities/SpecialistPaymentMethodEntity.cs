@@ -1,6 +1,6 @@
 using WorkHarbor.SharedKernel;
 using WorkHarbor.Specialists.Domain.Enums;
-using WorkHarbor.Specialists.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 
 namespace WorkHarbor.Specialists.Domain.Entities;
 

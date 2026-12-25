@@ -1,3 +1,5 @@
+using WorkHarbor.SharedKernel.Exceptions;
+
 namespace WorkHarbor.Identity.Application.Auth;
 
 public sealed class LogoutService

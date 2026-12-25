@@ -1,5 +1,5 @@
 using WorkHarbor.Files.Contracts;
-using WorkHarbor.Files.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 using WorkHarbor.SharedKernel;
 
 namespace WorkHarbor.Files.Domain.Entities;

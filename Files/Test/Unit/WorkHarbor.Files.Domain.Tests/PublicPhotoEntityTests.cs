@@ -1,6 +1,6 @@
 using WorkHarbor.Files.Contracts;
 using WorkHarbor.Files.Domain.Entities;
-using WorkHarbor.Files.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 
 namespace WorkHarbor.Files.Domain.Tests;
 

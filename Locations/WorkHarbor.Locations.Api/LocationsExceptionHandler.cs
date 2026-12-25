@@ -1,45 +1,18 @@
-using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using WorkHarbor.Locations.Application.Geocoding;
 using WorkHarbor.Locations.Application.Resolve;
-using WorkHarbor.Locations.Domain.Exceptions;
+using WorkHarbor.SharedKernel.AspNetCore;
 
 namespace WorkHarbor.Locations.Api;
 
-public sealed class LocationsExceptionHandler : IExceptionHandler
+public sealed class LocationsExceptionHandler : ProblemExceptionHandler
 {
-    private readonly IProblemDetailsService _problemDetailsService;
-
     public LocationsExceptionHandler(IProblemDetailsService problemDetailsService)
+        : base(problemDetailsService)
     {
-        _problemDetailsService = problemDetailsService;
     }
 
-    public async ValueTask<bool> TryHandleAsync(
-        HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    protected override (int Status, string Title)? Map(Exception exception) => exception switch
     {
-        if (Map(exception) is not var (status, title))
-            return false;
-
-        httpContext.Response.StatusCode = status;
-
-        return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
-        {
-            HttpContext = httpContext,
-            Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = status,
-                Title = title,
-                Detail = exception.Message,
-                Type = $"https://httpstatuses.io/{status}",
-            },
-        });
-    }
-
-    private static (int Status, string Title)? Map(Exception exception) => exception switch
-    {
-        DomainRuleViolationException => (StatusCodes.Status400BadRequest, "Invalid request."),
         AddressNotFoundException => (StatusCodes.Status404NotFound, "Address not found."),
         GeocoderUnavailableException => (StatusCodes.Status503ServiceUnavailable, "Address lookup unavailable."),
         _ => null,

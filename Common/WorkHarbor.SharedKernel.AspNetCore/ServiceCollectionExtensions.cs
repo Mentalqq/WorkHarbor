@@ -26,6 +26,10 @@ public static class ServiceCollectionExtensions
             options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
         });
 
+        // Registered before any module handler, so the shared exceptions are mapped in one place.
+        services.AddProblemDetails();
+        services.AddExceptionHandler<SharedExceptionHandler>();
+
         return services;
     }
 }

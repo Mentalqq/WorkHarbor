@@ -1,64 +1,60 @@
 using System.Reflection;
 using System.Xml.Linq;
 using NetArchTest.Rules;
-using WorkHarbor.Identity.Api.Auth;
-using WorkHarbor.Identity.Application.Auth;
-using WorkHarbor.Identity.Domain.Entities;
-using WorkHarbor.Identity.Infrastructure.Persistence;
+using WorkHarbor.SharedKernel;
 
 namespace WorkHarbor.Architecture.Tests;
 
-// Every anchor is a typeof(): renaming a project breaks compilation here instead of silently disabling the rule.
 public class LayeringTests
 {
-    private const string Identity = "WorkHarbor.Identity";
+    public static TheoryData<string> ModuleNames => ModuleCatalogue.Names;
 
-    private static readonly Assembly Domain = typeof(UserEntity).Assembly;
-    private static readonly Assembly Application = typeof(PhoneSignInService).Assembly;
-    private static readonly Assembly Infrastructure = typeof(IdentityModuleDbContext).Assembly;
-    private static readonly Assembly Api = typeof(AuthController).Assembly;
-
-    public static TheoryData<string, Assembly> InnerLayers => new()
+    [Theory]
+    [MemberData(nameof(ModuleNames))]
+    public void Domain_DoesNotDependOnApplicationInfrastructureOrApi(string moduleName)
     {
-        { "Identity.Domain", Domain },
-        { "Identity.Application", Application },
-    };
+        var domain = ModuleCatalogue.Get(moduleName).Domain;
 
-    [Fact]
-    public void Domain_DoesNotDependOnApplicationInfrastructureOrApi()
-    {
-        AssertNoDependency(Domain, $"{Identity}.Application");
-        AssertNoDependency(Domain, $"{Identity}.Infrastructure");
-        AssertNoDependency(Domain, $"{Identity}.Api");
+        AssertNoDependency(domain, $"WorkHarbor.{moduleName}.Application");
+        AssertNoDependency(domain, $"WorkHarbor.{moduleName}.Infrastructure");
+        AssertNoDependency(domain, $"WorkHarbor.{moduleName}.Api");
     }
 
-    [Fact]
-    public void Application_DoesNotDependOnInfrastructureOrApi()
+    [Theory]
+    [MemberData(nameof(ModuleNames))]
+    public void Application_DoesNotDependOnInfrastructureOrApi(string moduleName)
     {
-        AssertNoDependency(Application, $"{Identity}.Infrastructure");
-        AssertNoDependency(Application, $"{Identity}.Api");
+        var application = ModuleCatalogue.Get(moduleName).Application;
+
+        AssertNoDependency(application, $"WorkHarbor.{moduleName}.Infrastructure");
+        AssertNoDependency(application, $"WorkHarbor.{moduleName}.Api");
     }
 
-    [Fact]
-    public void Infrastructure_DoesNotDependOnApi()
+    [Theory]
+    [MemberData(nameof(ModuleNames))]
+    public void Infrastructure_DoesNotDependOnApi(string moduleName)
     {
-        AssertNoDependency(Infrastructure, $"{Identity}.Api");
+        AssertNoDependency(ModuleCatalogue.Get(moduleName).Infrastructure, $"WorkHarbor.{moduleName}.Api");
     }
 
-    [Fact]
-    public void Api_DoesNotDependOnInfrastructure()
+    [Theory]
+    [MemberData(nameof(ModuleNames))]
+    public void Api_DoesNotDependOnInfrastructure(string moduleName)
     {
-        AssertNoDependency(Api, $"{Identity}.Infrastructure");
+        var module = ModuleCatalogue.Get(moduleName);
+
+        AssertNoDependency(module.Api, $"WorkHarbor.{moduleName}.Infrastructure");
         Assert.DoesNotContain(
-            Api.GetReferencedAssemblies(), reference => reference.Name == Infrastructure.GetName().Name);
+            module.Api.GetReferencedAssemblies(), reference => reference.Name == module.Infrastructure.GetName().Name);
     }
 
     // An unused ProjectReference leaves no trace in the compiled assembly, so the project file is checked too.
-    [Fact]
-    public void ApiProject_DoesNotReferenceTheInfrastructureProject()
+    [Theory]
+    [MemberData(nameof(ModuleNames))]
+    public void ApiProject_DoesNotReferenceTheInfrastructureProject(string moduleName)
     {
-        var apiProject = Path.Combine(
-            SolutionLocator.Root(), "Identity", $"{Identity}.Api", $"{Identity}.Api.csproj");
+        var apiName = $"WorkHarbor.{moduleName}.Api";
+        var apiProject = Path.Combine(SolutionLocator.Root(), moduleName, apiName, $"{apiName}.csproj");
 
         var references = XDocument.Load(apiProject).Descendants("ProjectReference")
             .Select(e => (string?)e.Attribute("Include"))
@@ -68,39 +64,55 @@ public class LayeringTests
     }
 
     [Theory]
-    [MemberData(nameof(InnerLayers))]
-    public void InnerLayers_DoNotDependOnEfCore(string name, Assembly assembly)
+    [MemberData(nameof(ModuleNames))]
+    public void InnerLayers_DoNotDependOnEfCoreOrAspNetCore(string moduleName)
     {
-        AssertNoDependency(assembly, "Microsoft.EntityFrameworkCore", name);
+        var module = ModuleCatalogue.Get(moduleName);
+
+        foreach (var assembly in new[] { module.Domain, module.Application })
+        {
+            AssertNoDependency(assembly, "Microsoft.EntityFrameworkCore");
+            AssertNoDependency(assembly, "Microsoft.AspNetCore");
+        }
     }
 
     [Theory]
-    [MemberData(nameof(InnerLayers))]
-    public void InnerLayers_DoNotDependOnAspNetCore(string name, Assembly assembly)
+    [MemberData(nameof(ModuleNames))]
+    public void Domain_HasNoValidationOrPersistenceFrameworkDependency(string moduleName)
     {
-        AssertNoDependency(assembly, "Microsoft.AspNetCore", name);
+        var domain = ModuleCatalogue.Get(moduleName).Domain;
+
+        AssertNoDependency(domain, "FluentValidation");
+        AssertNoDependency(domain, "Microsoft.Data");
+    }
+
+    [Theory]
+    [MemberData(nameof(ModuleNames))]
+    public void Api_DoesNotReachIntoEfCore(string moduleName)
+    {
+        AssertNoDependency(ModuleCatalogue.Get(moduleName).Api, "Microsoft.EntityFrameworkCore");
     }
 
     [Fact]
-    public void Domain_HasNoValidationOrPersistenceFrameworkDependency()
+    public void SharedKernel_DependsOnNoFrameworkOrOtherWorkHarborProject()
     {
-        AssertNoDependency(Domain, "FluentValidation");
-        AssertNoDependency(Domain, "Microsoft.Data");
+        var kernel = typeof(BaseEntity).Assembly;
+
+        AssertNoDependency(kernel, "Microsoft.EntityFrameworkCore");
+        AssertNoDependency(kernel, "Microsoft.AspNetCore");
+        AssertNoDependency(kernel, "FluentValidation");
+        Assert.DoesNotContain(
+            kernel.GetReferencedAssemblies(),
+            reference => reference.Name is { } name && name.StartsWith("WorkHarbor.", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void Api_DoesNotReachIntoEfCore()
-    {
-        AssertNoDependency(Api, "Microsoft.EntityFrameworkCore");
-    }
-
-    private static void AssertNoDependency(Assembly assembly, string forbiddenNamespace, string? label = null)
+    private static void AssertNoDependency(Assembly assembly, string forbiddenNamespace)
     {
         var result = Types.InAssembly(assembly).ShouldNot().HaveDependencyOn(forbiddenNamespace).GetResult();
 
         Assert.True(
             result.IsSuccessful,
-            $"{label ?? assembly.GetName().Name} must not depend on {forbiddenNamespace}: "
+            $"{assembly.GetName().Name} must not depend on {forbiddenNamespace}: "
             + (result.FailingTypeNames is { } names ? string.Join(", ", names) : "no type names reported"));
     }
 }

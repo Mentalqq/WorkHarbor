@@ -1,6 +1,6 @@
 using WorkHarbor.Specialists.Domain.Availability;
 using WorkHarbor.Specialists.Domain.Entities;
-using WorkHarbor.Specialists.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 
 namespace WorkHarbor.Specialists.Domain.Tests;
 

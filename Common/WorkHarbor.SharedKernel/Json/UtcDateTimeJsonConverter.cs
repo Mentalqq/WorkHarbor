@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -12,7 +13,7 @@ public sealed class UtcDateTimeJsonConverter : JsonConverter<DateTime>
         Normalise(reader.GetDateTime());
 
     public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options) =>
-        writer.WriteStringValue(Normalise(value).ToString(Format));
+        writer.WriteStringValue(Normalise(value).ToString(Format, CultureInfo.InvariantCulture));
 
     private static DateTime Normalise(DateTime value) => value.Kind switch
     {

@@ -1,5 +1,6 @@
 using WorkHarbor.Identity.Application.Auth;
 using WorkHarbor.Identity.Domain.Entities;
+using WorkHarbor.SharedKernel.Exceptions;
 using static WorkHarbor.Identity.Application.Tests.TestData;
 
 namespace WorkHarbor.Identity.Application.Tests;

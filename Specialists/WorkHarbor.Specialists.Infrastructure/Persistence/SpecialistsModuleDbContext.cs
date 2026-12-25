@@ -1,4 +1,3 @@
-using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using WorkHarbor.SharedKernel.Persistence;
 using WorkHarbor.SharedKernel.Time;
@@ -6,16 +5,13 @@ using WorkHarbor.Specialists.Domain.Entities;
 
 namespace WorkHarbor.Specialists.Infrastructure.Persistence;
 
-public sealed class SpecialistsModuleDbContext : DbContext
+public sealed class SpecialistsModuleDbContext : ModuleDbContext
 {
     public const string Schema = "specialists";
 
-    private readonly IClock _clock;
-
     public SpecialistsModuleDbContext(DbContextOptions<SpecialistsModuleDbContext> options, IClock clock)
-        : base(options)
+        : base(options, clock, Schema)
     {
-        _clock = clock;
     }
 
     public DbSet<SpecialistProfileEntity> SpecialistProfiles => Set<SpecialistProfileEntity>();
@@ -33,23 +29,4 @@ public sealed class SpecialistsModuleDbContext : DbContext
     public DbSet<SpecialistTradeEntity> SpecialistTrades => Set<SpecialistTradeEntity>();
 
     public DbSet<SpecialistServiceEntity> SpecialistServices => Set<SpecialistServiceEntity>();
-
-    public override int SaveChanges(bool acceptAllChangesOnSuccess)
-    {
-        ChangeTracker.StampBaseEntities(_clock.UtcNow);
-        return base.SaveChanges(acceptAllChangesOnSuccess);
-    }
-
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
-    {
-        ChangeTracker.StampBaseEntities(_clock.UtcNow);
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-    }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        modelBuilder.HasDefaultSchema(Schema);
-        modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
-        modelBuilder.ApplyBaseEntityConventions();
-    }
 }

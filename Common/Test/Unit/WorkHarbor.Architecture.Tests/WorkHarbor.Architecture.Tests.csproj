@@ -30,6 +30,7 @@
     <ProjectReference Include="..\..\..\..\Identity\WorkHarbor.Identity.Infrastructure\WorkHarbor.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Api\WorkHarbor.Locations.Api.csproj" />
     <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Application\WorkHarbor.Locations.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Contracts\WorkHarbor.Locations.Contracts.csproj" />
     <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Domain\WorkHarbor.Locations.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Infrastructure\WorkHarbor.Locations.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\..\Notifications\WorkHarbor.Notifications.Api\WorkHarbor.Notifications.Api.csproj" />

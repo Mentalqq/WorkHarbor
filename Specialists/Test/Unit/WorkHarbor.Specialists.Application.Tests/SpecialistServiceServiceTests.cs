@@ -3,7 +3,7 @@ using WorkHarbor.Specialists.Application.Profiles;
 using WorkHarbor.Specialists.Application.Services;
 using WorkHarbor.Specialists.Application.Trades;
 using WorkHarbor.Specialists.Domain.Entities;
-using WorkHarbor.Specialists.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 
 namespace WorkHarbor.Specialists.Application.Tests;
 

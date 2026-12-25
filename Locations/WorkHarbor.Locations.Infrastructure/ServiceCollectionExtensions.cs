@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -16,7 +15,6 @@ using WorkHarbor.Locations.Infrastructure.Geocoding;
 using WorkHarbor.Locations.Infrastructure.Import;
 using WorkHarbor.Locations.Infrastructure.Persistence;
 using WorkHarbor.Locations.Infrastructure.Persistence.Repositories;
-using WorkHarbor.Locations.Infrastructure.Startup;
 
 namespace WorkHarbor.Locations.Infrastructure;
 
@@ -29,14 +27,8 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddLocationsInfrastructure(
         this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        services.AddDbContext<LocationsModuleDbContext>(options =>
-        {
-            var connectionString = configuration.GetConnectionString(ConnectionStringName)
-                ?? throw new InvalidOperationException($"Missing connection string '{ConnectionStringName}'.");
-
-            options.UseModuleNpgsql<LocationsModuleDbContext>(connectionString, LocationsModuleDbContext.Schema);
-        });
-        services.AddHealthChecks().AddDbContextCheck<LocationsModuleDbContext>();
+        services.AddModuleDbContext<LocationsModuleDbContext>(
+            configuration, ConnectionStringName, LocationsModuleDbContext.Schema);
 
         services.AddScoped<IRegionRepository, RegionRepository>();
         services.AddScoped<ICityRepository, CityRepository>();
@@ -72,7 +64,7 @@ public static class ServiceCollectionExtensions
 
         // Hosted services start in registration order: migration first, then the seed that depends on the schema existing.
         // Each guards itself with environment.IsDevelopment(), same as Identity's.
-        services.AddHostedService<DatabaseMigrationHostedService>();
+        services.AddHostedService<ModuleDatabaseMigrationHostedService<LocationsModuleDbContext>>();
         services.AddHostedService<GeoNamesSeedHostedService>();
 
         return services;

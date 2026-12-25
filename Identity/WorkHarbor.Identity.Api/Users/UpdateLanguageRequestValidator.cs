@@ -1,5 +1,5 @@
 using FluentValidation;
-using WorkHarbor.SharedKernel.Languages;
+using WorkHarbor.SharedKernel.AspNetCore;
 
 namespace WorkHarbor.Identity.Api.Users;
 
@@ -9,8 +9,6 @@ public sealed class UpdateLanguageRequestValidator : AbstractValidator<UpdateLan
     {
         RuleLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(x => x.Language).NotEmpty()
-            .Must(SupportedLanguages.IsSupported)
-            .WithMessage("Language must be one of: " + string.Join(", ", SupportedLanguages.All) + ".");
+        RuleFor(x => x.Language).NotEmpty().SupportedLanguage();
     }
 }

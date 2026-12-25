@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -23,14 +22,8 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddIdentityInfrastructure(
         this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        services.AddDbContext<IdentityModuleDbContext>(options =>
-        {
-            var connectionString = configuration.GetConnectionString(ConnectionStringName)
-                ?? throw new InvalidOperationException($"Missing connection string '{ConnectionStringName}'.");
-
-            options.UseModuleNpgsql<IdentityModuleDbContext>(connectionString, IdentityModuleDbContext.Schema);
-        });
-        services.AddHealthChecks().AddDbContextCheck<IdentityModuleDbContext>();
+        services.AddModuleDbContext<IdentityModuleDbContext>(
+            configuration, ConnectionStringName, IdentityModuleDbContext.Schema);
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IAuthCredentialRepository, AuthCredentialRepository>();
@@ -55,7 +48,7 @@ public static class ServiceCollectionExtensions
 
         // Hosted services start in registration order: guard first, then migration.
         services.AddHostedService<RealProvidersGuardHostedService>();
-        services.AddHostedService<DatabaseMigrationHostedService>();
+        services.AddHostedService<ModuleDatabaseMigrationHostedService<IdentityModuleDbContext>>();
 
         return services;
     }

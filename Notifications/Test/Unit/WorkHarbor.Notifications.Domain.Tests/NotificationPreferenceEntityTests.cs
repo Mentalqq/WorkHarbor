@@ -1,6 +1,6 @@
 using WorkHarbor.Notifications.Domain.Entities;
 using WorkHarbor.Notifications.Domain.Enums;
-using WorkHarbor.Notifications.Domain.Exceptions;
+using WorkHarbor.SharedKernel.Exceptions;
 
 namespace WorkHarbor.Notifications.Domain.Tests;
 

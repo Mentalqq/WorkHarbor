@@ -1,7 +1,8 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace WorkHarbor.Identity.Api;
+namespace WorkHarbor.SharedKernel.AspNetCore;
 
 public static class ProblemResponse
 {
@@ -11,22 +12,22 @@ public static class ProblemResponse
         int status,
         string title,
         string detail,
-        Exception? exception = null)
+        Exception? exception = null,
+        Action<ProblemDetails>? extend = null)
     {
         httpContext.Response.StatusCode = status;
 
-        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        var problem = new ProblemDetails
         {
-            HttpContext = httpContext,
-            Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = status,
-                Title = title,
-                Detail = detail,
-                Type = $"https://httpstatuses.io/{status}",
-            },
-        });
+            Status = status,
+            Title = title,
+            Detail = detail,
+            Type = $"https://httpstatuses.io/{status}",
+        };
+        extend?.Invoke(problem);
+
+        return await problemDetailsService.TryWriteAsync(
+            new ProblemDetailsContext { HttpContext = httpContext, Exception = exception, ProblemDetails = problem });
     }
 
     // Whole seconds, rounded up and never zero: a client told "0" would retry at once and be refused again.
