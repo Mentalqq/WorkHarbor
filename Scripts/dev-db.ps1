@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][ValidateSet('regenerate', 'reset', 'apply', 'export')] $Action,
     [string[]] $Modules,
-    [string] $Container = 'airoot-postgres'
+    [string] $Container = 'workharbor-postgres'
 )
 
 $ErrorActionPreference = 'Stop'

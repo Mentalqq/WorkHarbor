@@ -4,11 +4,13 @@ Two pieces run together: the .NET backend (`WorkHarbor.Host`) and the Expo app (
 
 ## 1. Database
 
-Docker Desktop must be running. Start the shared PostgreSQL container:
+Docker must be running. From the solution root, start PostgreSQL 17 on port 5434:
 
 ```
-docker start airoot-postgres
+docker compose up -d
 ```
+
+The password in `docker-compose.yml` and `appsettings.Development.json` is for local development only.
 
 The backend creates its own databases automatically on first run (see "First run" below).
 
@@ -39,12 +41,12 @@ In Development, the host applies any pending EF Core migration automatically on 
 Each module has a single `Initial<Module>` migration that is regenerated in place while the product is pre-launch, so a database created from an earlier version must be dropped before the next run:
 
 ```
-docker exec airoot-postgres psql -U postgres -c "DROP DATABASE workharbor_identity" -c "DROP DATABASE workharbor_locations" -c "DROP DATABASE workharbor_specialists" -c "DROP DATABASE workharbor_files" -c "DROP DATABASE workharbor_notifications"
+docker exec workharbor-postgres psql -U postgres -c "DROP DATABASE workharbor_identity" -c "DROP DATABASE workharbor_locations" -c "DROP DATABASE workharbor_specialists" -c "DROP DATABASE workharbor_files" -c "DROP DATABASE workharbor_notifications"
 ```
 
 Address lookup calls Nominatim through the backend (`Locations:Geocoding` in `appsettings.json`), so the host needs internet access.
 
-The `Locations` module's region/city data (Egypt, Ukraine) is seeded separately from a GeoNames import — an empty freshly-migrated database has the tables but no rows until that import runs.
+On the first start the host downloads region and city data for Egypt and Ukraine from GeoNames, which needs internet access. It is skipped once the database has any countries. If that first download fails, recreate the database with `.\Scripts\dev-db.ps1 reset -Modules locations`.
 
 ### Dev databases and test data (Scripts/)
 
@@ -65,6 +67,7 @@ The `Locations` module's region/city data (Egypt, Ukraine) is seeded separately 
 
 ```
 cd App
+npm ci
 npx expo start
 ```
 
@@ -76,7 +79,7 @@ npx expo start
 
 ### Configuration
 
-`App/.env` must point at the backend's LAN address:
+Copy `App/.env.example` to `App/.env`. It must point at the backend's LAN address:
 
 ```
 EXPO_PUBLIC_API_URL=http://<your-computer's-LAN-IP>:5213
@@ -97,4 +100,14 @@ Development mocks everything:
 | Thing | Port |
 |---|---|
 | Backend (`WorkHarbor.Host`) | 5213 |
+| PostgreSQL (`workharbor-postgres`) | 5434 |
 | Expo/Metro dev server | 8081 |
+
+## Adding a migration
+
+```
+dotnet tool restore
+dotnet ef migrations add <Name> --context IdentityModuleDbContext --project Identity/WorkHarbor.Identity.Infrastructure --startup-project Host/WorkHarbor.Host --output-dir Persistence/Migrations
+```
+
+The other modules work the same way with their own `<Module>ModuleDbContext`. Table, column and index names are lowercase snake_case.
