@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { CityCredit } from "../../components/CityCredit";
 import { ErrorBanner } from "../../components/ErrorBanner";
 import { Heading } from "../../components/Heading";
 import { LockedField } from "../../components/LockedField";
@@ -91,8 +92,11 @@ export default function LocationConfirmStep() {
           value={translateLocationName(draft.countryId, draft.countryName)}
           error={server.fields.countryCode ?? null}
         />
-        <LockedField label={t("location.city")} value={cityLabel} error={server.fields.city ?? null} />
-        <View style={styles.addressField}>
+        <View style={styles.fieldGroup}>
+          <LockedField label={t("location.city")} value={cityLabel} error={server.fields.city ?? null} />
+          <CityCredit style={styles.help} />
+        </View>
+        <View style={styles.fieldGroup}>
           <TextField
             label={t("location.address")}
             value={address}
@@ -119,7 +123,7 @@ export default function LocationConfirmStep() {
 function createStyles(theme: Theme) {
   return StyleSheet.create({
     fields: { gap: space[14] },
-    addressField: { gap: space[6] },
+    fieldGroup: { gap: space[6] },
     help: { ...typography.legal, color: theme.color.placeholder, paddingHorizontal: 2 },
   });
 }

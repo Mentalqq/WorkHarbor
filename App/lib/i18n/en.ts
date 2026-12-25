@@ -57,6 +57,7 @@ export const en = {
   "location.mapLoadError": "Couldn't load the map. Try again.",
   "location.country": "Country",
   "location.city": "City",
+  "location.cityCredit": "City data © {source}, {license}",
   "location.confirmTitle": "Confirm your address",
   "location.confirmSubtitle": "Country and city come from your pin. Add the building or apartment so specialists can find you.",
   "location.address": "Address",

@@ -60,6 +60,7 @@ export const ar: Translations = {
   "location.mapLoadError": "تعذّر تحميل الخريطة. حاول مرة أخرى.",
   "location.country": "الدولة",
   "location.city": "المدينة",
+  "location.cityCredit": "بيانات المدن © {source}\u200F، {license}",
   "location.confirmTitle": "أكّد عنوانك",
   "location.confirmSubtitle": "تُحدَّد الدولة والمدينة من موضع الدبوس. أضف المبنى أو الشقة ليتمكن المختصون من الوصول إليك.",
   "location.address": "العنوان",
