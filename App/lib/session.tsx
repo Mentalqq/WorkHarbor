@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   api,
-  clearSession,
+  endSession,
   loadStoredTokens,
   onSessionLost,
   storeSession,
@@ -102,7 +102,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const refreshUser = useCallback(async () => updateUser(await api.getMe()), [updateUser]);
 
   const signOut = useCallback(async () => {
-    await clearSession();
+    await endSession();
     signedOut();
   }, [signedOut]);
 
