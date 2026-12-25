@@ -13,6 +13,7 @@ import { DirectionView } from "../components/DirectionView";
 import { LanguageSync } from "../components/LanguageSync";
 import { LanguageProvider } from "../lib/language";
 import { SessionProvider } from "../lib/session";
+import { SpecialistProvider } from "../lib/specialist";
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -29,11 +30,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <LanguageProvider>
         <SessionProvider>
-          <DirectionView>
-            <StatusBar style="auto" />
-            <LanguageSync />
-            <AppStack />
-          </DirectionView>
+          <SpecialistProvider>
+            <DirectionView>
+              <StatusBar style="auto" />
+              <LanguageSync />
+              <AppStack />
+            </DirectionView>
+          </SpecialistProvider>
         </SessionProvider>
       </LanguageProvider>
     </SafeAreaProvider>

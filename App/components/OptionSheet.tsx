@@ -13,9 +13,21 @@ type Props = {
   selected: string | null;
   onSelect: (value: string) => void;
   onClose: () => void;
+  // Given when the server does the searching: the options are then shown as they come.
+  onQueryChange?: (query: string) => void;
+  emptyMessage?: string;
 };
 
-export function OptionSheet({ visible, title, options, selected, onSelect, onClose }: Props) {
+export function OptionSheet({
+  visible,
+  title,
+  options,
+  selected,
+  onSelect,
+  onClose,
+  onQueryChange,
+  emptyMessage,
+}: Props) {
   const { t } = useTranslation();
   const { theme, styles } = useStyles(createStyles);
   const [query, setQuery] = useState("");
@@ -26,7 +38,14 @@ export function OptionSheet({ visible, title, options, selected, onSelect, onClo
     setQuery("");
   }
 
-  const filtered = options.filter((option) => option.label.toLowerCase().includes(query.toLowerCase()));
+  const filtered = onQueryChange
+    ? options
+    : options.filter((option) => option.label.toLowerCase().includes(query.toLowerCase()));
+
+  function changeQuery(next: string) {
+    setQuery(next);
+    onQueryChange?.(next);
+  }
 
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
@@ -36,14 +55,14 @@ export function OptionSheet({ visible, title, options, selected, onSelect, onClo
             <Text style={styles.title}>{title}</Text>
             <TextInput
               value={query}
-              onChangeText={setQuery}
+              onChangeText={changeQuery}
               placeholder={t("common.search")}
               placeholderTextColor={theme.color.placeholder}
               accessibilityLabel={t("common.search")}
               style={styles.search}
             />
             {filtered.length === 0 ? (
-              <Text style={styles.noResults}>{t("common.noResults")}</Text>
+              <Text style={styles.noResults}>{emptyMessage ?? t("common.noResults")}</Text>
             ) : (
               <FlatList
                 data={filtered}

@@ -1,0 +1,24 @@
+import { StyleSheet, View } from "react-native";
+import { errorMessage } from "../lib/errors";
+import { useTranslation } from "../lib/language";
+import { space, useStyles, type Theme } from "../lib/theme";
+import { ErrorBanner } from "./ErrorBanner";
+import { SecondaryButton } from "./SecondaryButton";
+
+export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const { t } = useTranslation();
+  const { styles } = useStyles(createStyles);
+
+  return (
+    <View style={styles.container}>
+      <ErrorBanner message={errorMessage(error, t)} />
+      <SecondaryButton label={t("common.retry")} onPress={onRetry} />
+    </View>
+  );
+}
+
+function createStyles(theme: Theme) {
+  return StyleSheet.create({
+    container: { flexGrow: 1, justifyContent: "center", gap: space[12], padding: space[24], backgroundColor: theme.color.bg },
+  });
+}

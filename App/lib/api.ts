@@ -26,6 +26,8 @@ export type CurrentUserResponse = {
   role: Role | null;
   location: LocationResponse | null;
   language: string | null;
+  photoFileId: string | null;
+  externalPhotoUrl: string | null;
   isRegistrationComplete: boolean;
 };
 
@@ -64,6 +66,7 @@ export type AddressSearchResult = { label: string; latitude: number; longitude: 
 export type CitySuggestionRequest = { countryCode: string; name: string; latitude: number; longitude: number };
 
 const REQUEST_TIMEOUT_MS = 15_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 export class ApiError extends Error {
   status: number;
@@ -145,8 +148,10 @@ export async function endSession(): Promise<void> {
 async function send<T>(method: string, path: string, body: unknown, accessToken: string | null): Promise<T> {
   if (!apiUrl) throw new ConfigError("EXPO_PUBLIC_API_URL is not set. Copy .env.example to .env and set it.");
 
+  // fetch must write the multipart Content-Type itself: only it knows the boundary.
+  const multipart = body instanceof FormData;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), multipart ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
 
   let response: Response;
   try {
@@ -155,10 +160,10 @@ async function send<T>(method: string, path: string, body: unknown, accessToken:
       signal: controller.signal,
       headers: {
         Accept: "application/json",
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(body === undefined || multipart ? {} : { "Content-Type": "application/json" }),
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, "Network request failed", {});
@@ -229,7 +234,7 @@ async function loseSession(error: ApiError): Promise<never> {
   throw error;
 }
 
-async function authorized<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function authorized<T>(method: string, path: string, body?: unknown): Promise<T> {
   try {
     return await send<T>(method, path, body, tokens?.accessToken ?? null);
   } catch (error) {
@@ -245,6 +250,21 @@ async function authorized<T>(method: string, path: string, body?: unknown): Prom
   }
 }
 
+// For <Image>, which cannot go through `authorized`; on a load error the caller renews the token and retries.
+export function authorizedSource(path: string): { uri: string; headers: Record<string, string> } {
+  return { uri: `${apiUrl}${path}`, headers: tokens ? { Authorization: `Bearer ${tokens.accessToken}` } : {} };
+}
+
+let accountWrites: Promise<unknown> = Promise.resolve();
+
+// The server answers 409 to concurrent writes of one account (sign-up saves name and language together).
+function writeAccount<T>(path: string, body: unknown): Promise<T> {
+  const write = () => authorized<T>("PUT", path, body);
+  const result = accountWrites.then(write, write);
+  accountWrites = result;
+  return result;
+}
+
 export const api = {
   requestOtp: (phone: string) => send<void>("POST", "/api/auth/phone/otp", { phone }, null),
   verifyOtp: (phone: string, code: string) =>
@@ -252,13 +272,12 @@ export const api = {
   signInExternal: (provider: ExternalProviderName, idToken: string) =>
     send<SessionResponse>("POST", "/api/auth/external", { provider, idToken }, null),
   getMe: () => authorized<CurrentUserResponse>("GET", "/api/users/me"),
-  updateProfile: (fullName: string) =>
-    authorized<CurrentUserResponse>("PUT", "/api/users/me/profile", { fullName }),
-  updateRole: (role: Role) => authorized<CurrentUserResponse>("PUT", "/api/users/me/role", { role }),
-  updateLanguage: (language: Language) =>
-    authorized<CurrentUserResponse>("PUT", "/api/users/me/language", { language }),
+  updateProfile: (fullName: string) => writeAccount<CurrentUserResponse>("/api/users/me/profile", { fullName }),
+  updateRole: (role: Role) => writeAccount<CurrentUserResponse>("/api/users/me/role", { role }),
+  updateLanguage: (language: Language) => writeAccount<CurrentUserResponse>("/api/users/me/language", { language }),
   updateLocation: (location: UpdateLocationRequest) =>
-    authorized<CurrentUserResponse>("PUT", "/api/users/me/location", location),
+    writeAccount<CurrentUserResponse>("/api/users/me/location", location),
+  setPhoto: (fileId: string) => writeAccount<CurrentUserResponse>("/api/users/me/photo", { fileId }),
   getCountries: () => send<CountryResponse[]>("GET", "/api/locations/countries", undefined, null),
   reverseGeocode: (latitude: number, longitude: number, language: Language) =>
     authorized<ReverseGeocodeResponse>(

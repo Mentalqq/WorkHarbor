@@ -1,4 +1,9 @@
+import { appEn } from "./en-app";
+import { setupEn } from "./en-setup";
+
 export const en = {
+  ...appEn,
+  ...setupEn,
   "language.title": "Language",
   "language.footnote": "Set from your phone. You can change it anytime in Settings.",
 
@@ -65,12 +70,6 @@ export const en = {
   "location.addressRequired": "Enter your address.",
   "location.privateTitle": "Keep my address private",
   "location.privateSubtitle": "Shared only after you accept a booking.",
-
-  "home.greeting": "Welcome, {name}",
-  "home.roleLine": "Signed up as {role}",
-  "home.role.client": "a client",
-  "home.role.specialist": "a specialist",
-  "home.signOut": "Sign out",
 
   "error.generic": "Something went wrong. Please try again.",
   "error.network": "Can't reach the server. Check your connection and try again.",

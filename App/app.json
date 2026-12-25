@@ -30,7 +30,15 @@
           "locationWhenInUsePermission": "Your location is used to prefill your address."
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Your photos are used for your profile and work photos.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

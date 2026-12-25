@@ -1,7 +1,11 @@
 // Unreviewed machine translation (Arabic).
+import { appAr } from "./ar-app";
+import { setupAr } from "./ar-setup";
 import type { Translations } from "./en";
 
 export const ar: Translations = {
+  ...appAr,
+  ...setupAr,
   "language.title": "اللغة",
   "language.footnote": "تم اختيارها حسب إعدادات هاتفك. يمكنك تغييرها في أي وقت من الإعدادات.",
 
@@ -68,12 +72,6 @@ export const ar: Translations = {
   "location.addressRequired": "أدخل عنوانك.",
   "location.privateTitle": "إبقاء عنواني خاصًا",
   "location.privateSubtitle": "لا يُشارَك إلا بعد قبولك حجزًا.",
-
-  "home.greeting": "مرحبًا، {name}",
-  "home.roleLine": "سجّلت بصفتك {role}",
-  "home.role.client": "عميل",
-  "home.role.specialist": "متخصص",
-  "home.signOut": "تسجيل الخروج",
 
   "error.generic": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
   "error.network": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",

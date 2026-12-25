@@ -7,7 +7,7 @@ import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icon";
 
 type Props = {
-  step: { current: number; total: number };
+  step: { current: number; total: number } | null;
   onBack: () => void;
 };
 
@@ -29,7 +29,9 @@ export function StepHeader({ step, onBack }: Props) {
         style={styles.back}
       >
         <Icon name="back" size={18} color={theme.color.ink} strokeWidth={2.25} />
-        <Text style={styles.stepLabel}>{t("step.counter", { current: step.current, total: step.total })}</Text>
+        <Text style={styles.stepLabel}>
+          {step ? t("step.counter", { current: step.current, total: step.total }) : t("common.back")}
+        </Text>
       </Pressable>
       <BrandMark size={HEADER_MARK_SIZE} />
     </View>

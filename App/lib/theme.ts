@@ -119,6 +119,14 @@ export const size = {
   checkBadge: 22,
   grabberWidth: 36,
   grabberHeight: 4,
+  photo: 88,
+  avatar: 96,
+  photoRemove: 28,
+  textArea: 120,
+  priceInput: 110,
+  timeList: 200,
+  timeOption: 40,
+  emptyIcon: 40,
 } as const;
 
 export const fonts = {

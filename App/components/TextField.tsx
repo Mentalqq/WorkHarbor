@@ -4,7 +4,7 @@ import { radius, size, space, typography, useStyles, type Theme } from "../lib/t
 
 type Props = Pick<
   TextInputProps,
-  "value" | "onChangeText" | "placeholder" | "keyboardType" | "autoCapitalize" | "autoComplete" | "maxLength"
+  "value" | "onChangeText" | "placeholder" | "keyboardType" | "autoCapitalize" | "autoComplete" | "maxLength" | "multiline"
 > & {
   label: string;
   error?: string | null;
@@ -31,6 +31,7 @@ export function TextField({ label, value, error, tall = false, ...inputProps }: 
           tall && styles.inputTall,
           filled && styles.inputFilled,
           focused && styles.inputFocused,
+          inputProps.multiline && styles.inputMultiline,
           Boolean(error) && styles.inputError,
         ]}
       />
@@ -58,6 +59,7 @@ function createStyles(theme: Theme) {
     inputFilled: { ...typography.input, backgroundColor: color.tint, color: color.tintText },
     inputFocused: { borderColor: color.accent },
     inputError: { borderColor: color.error },
+    inputMultiline: { height: size.textArea, paddingVertical: space[12], textAlignVertical: "top" },
     error: { ...typography.footnote, color: color.error },
   });
 }

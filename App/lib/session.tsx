@@ -33,8 +33,13 @@ export const routes = {
   role: "/(onboarding)/role",
   location: "/(onboarding)/location",
   locationConfirm: "/(onboarding)/location-confirm",
-  home: "/home",
+  search: "/search",
+  bookings: "/bookings",
 } as const;
+
+export function homeFor(user: CurrentUserResponse | null) {
+  return user?.role === "specialist" ? routes.bookings : routes.search;
+}
 
 export function destinationFor(user: CurrentUserResponse | null): (typeof routes)[keyof typeof routes] {
   if (!user) return routes.signIn;
@@ -42,7 +47,7 @@ export function destinationFor(user: CurrentUserResponse | null): (typeof routes
   if (!user.role) return routes.role;
   if (!user.location) return routes.location;
   // Server-computed rule; a mismatch with the checks above parks the user on role rather than looping.
-  return user.isRegistrationComplete ? routes.home : routes.role;
+  return user.isRegistrationComplete ? homeFor(user) : routes.role;
 }
 
 // Phone sign-up has an extra OTP step, so every later step counter shifts by one.

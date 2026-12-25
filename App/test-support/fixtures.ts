@@ -41,6 +41,8 @@ export const user: CurrentUserResponse = {
   role: "client",
   location: null,
   language: "en",
+  photoFileId: null,
+  externalPhotoUrl: null,
   isRegistrationComplete: false,
 };
 

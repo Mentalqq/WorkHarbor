@@ -5,7 +5,7 @@ import { space, useTheme, type Theme } from "../lib/theme";
 import { StepHeader } from "./StepHeader";
 
 type Props = {
-  step: { current: number; total: number };
+  step: { current: number; total: number } | null;
   onBack: () => void;
   children: ReactNode;
   footer: ReactNode;

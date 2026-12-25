@@ -19,7 +19,8 @@ const cases: [string, CurrentUserResponse | null, string][] = [
   ["external user without a name", { ...user, fullName: null, role: null }, routes.role],
   ["no role", { ...user, role: null }, routes.role],
   ["no location", user, routes.location],
-  ["complete", { ...user, location, isRegistrationComplete: true }, routes.home],
+  ["complete client", { ...user, location, isRegistrationComplete: true }, routes.search],
+  ["complete specialist", { ...user, role: "specialist", location, isRegistrationComplete: true }, routes.bookings],
   ["server disagrees", { ...user, location, isRegistrationComplete: false }, routes.role],
 ];
 

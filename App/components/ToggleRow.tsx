@@ -8,9 +8,10 @@ type Props = {
   subtitle: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
+  disabled?: boolean;
 };
 
-export function ToggleRow({ icon, title, subtitle, value, onValueChange }: Props) {
+export function ToggleRow({ icon, title, subtitle, value, onValueChange, disabled = false }: Props) {
   const { theme, styles } = useStyles(createStyles);
 
   return (
@@ -24,6 +25,7 @@ export function ToggleRow({ icon, title, subtitle, value, onValueChange }: Props
         accessibilityLabel={title}
         value={value}
         onValueChange={onValueChange}
+        disabled={disabled}
         trackColor={{ true: theme.color.accent, false: theme.color.tintBorder }}
         thumbColor={theme.color.knob}
       />

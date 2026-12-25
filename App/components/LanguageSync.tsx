@@ -1,18 +1,23 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { api } from "../lib/api";
 import { isLanguage } from "../lib/i18n";
 import { useTranslation } from "../lib/language";
 import { useSession } from "../lib/session";
 
-// The server value wins when set; otherwise the chosen language is pushed once (a failed push retries on the next change).
+// A new server value wins (sign-in, restore); a later local change is pushed to the server.
 export function LanguageSync() {
   const { user, updateUser } = useSession();
   const { language, setLanguage } = useTranslation();
+  const seenServerValue = useRef<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    if (isLanguage(user.language)) {
-      if (user.language !== language) setLanguage(user.language);
+    const serverValue = `${user.id}:${user.language}`;
+    const isNewServerValue = serverValue !== seenServerValue.current;
+    seenServerValue.current = serverValue;
+    if (user.language === language) return;
+    if (isNewServerValue && isLanguage(user.language)) {
+      setLanguage(user.language);
       return;
     }
 
