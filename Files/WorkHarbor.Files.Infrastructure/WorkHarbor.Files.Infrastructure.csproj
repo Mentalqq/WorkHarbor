@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel.Persistence\WorkHarbor.SharedKernel.Persistence.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Files.Application\WorkHarbor.Files.Application.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Files.Contracts\WorkHarbor.Files.Contracts.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Files.Domain\WorkHarbor.Files.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.10" />
+    <!-- Both MIT. SkiaSharp brings the Windows and macOS natives; Linux needs its own package. -->
+    <PackageReference Include="SkiaSharp" Version="4.152.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.152.1" />
+  </ItemGroup>
+
+</Project>

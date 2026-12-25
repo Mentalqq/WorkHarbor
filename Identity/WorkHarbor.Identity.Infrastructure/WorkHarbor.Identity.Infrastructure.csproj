@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel.Persistence\WorkHarbor.SharedKernel.Persistence.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Identity.Application\WorkHarbor.Identity.Application.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Identity.Domain\WorkHarbor.Identity.Domain.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Identity.Contracts\WorkHarbor.Identity.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.10" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.19.2" />
+    <!-- Direct pin: IdentityModel 8.19.2 asks only for 10.0.2 (GHSA-jhxf-6qff-p2jg). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

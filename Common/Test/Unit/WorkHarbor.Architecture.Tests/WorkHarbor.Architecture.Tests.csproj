@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- The one place a Common/ project may reference modules: guarding their boundaries requires loading their assemblies. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Api\WorkHarbor.Bookings.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Application\WorkHarbor.Bookings.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Contracts\WorkHarbor.Bookings.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Domain\WorkHarbor.Bookings.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Bookings\WorkHarbor.Bookings.Infrastructure\WorkHarbor.Bookings.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\Files\WorkHarbor.Files.Api\WorkHarbor.Files.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Files\WorkHarbor.Files.Application\WorkHarbor.Files.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Files\WorkHarbor.Files.Contracts\WorkHarbor.Files.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\Files\WorkHarbor.Files.Domain\WorkHarbor.Files.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Files\WorkHarbor.Files.Infrastructure\WorkHarbor.Files.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\Identity\WorkHarbor.Identity.Api\WorkHarbor.Identity.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Identity\WorkHarbor.Identity.Application\WorkHarbor.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Identity\WorkHarbor.Identity.Contracts\WorkHarbor.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\Identity\WorkHarbor.Identity.Domain\WorkHarbor.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Identity\WorkHarbor.Identity.Infrastructure\WorkHarbor.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Api\WorkHarbor.Locations.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Application\WorkHarbor.Locations.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Contracts\WorkHarbor.Locations.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Domain\WorkHarbor.Locations.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Locations\WorkHarbor.Locations.Infrastructure\WorkHarbor.Locations.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\Messages\WorkHarbor.Messages.Api\WorkHarbor.Messages.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Messages\WorkHarbor.Messages.Application\WorkHarbor.Messages.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Messages\WorkHarbor.Messages.Domain\WorkHarbor.Messages.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Messages\WorkHarbor.Messages.Infrastructure\WorkHarbor.Messages.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\Notifications\WorkHarbor.Notifications.Api\WorkHarbor.Notifications.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Notifications\WorkHarbor.Notifications.Application\WorkHarbor.Notifications.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Notifications\WorkHarbor.Notifications.Domain\WorkHarbor.Notifications.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Notifications\WorkHarbor.Notifications.Infrastructure\WorkHarbor.Notifications.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Api\WorkHarbor.Specialists.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Application\WorkHarbor.Specialists.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Contracts\WorkHarbor.Specialists.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Domain\WorkHarbor.Specialists.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Specialists\WorkHarbor.Specialists.Infrastructure\WorkHarbor.Specialists.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\WorkHarbor.SharedKernel.AspNetCore\WorkHarbor.SharedKernel.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\..\WorkHarbor.SharedKernel.Persistence\WorkHarbor.SharedKernel.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>

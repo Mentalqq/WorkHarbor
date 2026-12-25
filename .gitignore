@@ -1,0 +1,31 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+artifacts/
+publish/
+*.DotSettings.user
+
+# Node / Expo (App/)
+node_modules/
+.expo/
+.expo-shared/
+dist/
+web-build/
+expo-env.d.ts
+android/
+ios/
+
+# Env / secrets
+.env
+.env.local
+*.pfx
+*.pem
+
+# Editor / OS
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,40 @@
+export const appEn = {
+  "common.save": "Save",
+  "common.done": "Done",
+  "common.loading": "Loading",
+
+  "tabs.search": "Search",
+  "tabs.bookings": "Bookings",
+  "tabs.messages": "Messages",
+  "tabs.settings": "Settings",
+
+  "empty.bookings.title": "No bookings yet",
+  "empty.bookings.message": "Your bookings will appear here.",
+  "empty.messages.title": "No messages yet",
+  "empty.messages.message": "Chats about your bookings will appear here.",
+
+  "finish.title": "Finish setup",
+  "finish.message": "Clients can't find you until your profile is live.",
+  "finish.action": "Continue setup",
+
+  "settings.name": "Name",
+  "settings.nameSaved": "Saved",
+  "settings.role": "Role",
+  "settings.language": "Language",
+  "settings.notifications": "Notifications",
+  "settings.profile": "Specialist profile",
+  "settings.visible": "Visible to clients",
+  "settings.visibleHint": "Turn off to stop receiving requests.",
+  "settings.signOut": "Sign out",
+
+  "notifications.title": "Notifications",
+  "notifications.subtitle": "Push notifications aren't sent yet. Your choices are saved for when they are.",
+  "notifications.push": "Push",
+  "notifications.sound": "Sound",
+  "notifications.pushFor": "Push: {category}",
+  "notifications.soundFor": "Sound: {category}",
+  "notifications.newjobrequests": "New job requests",
+  "notifications.messages": "Messages",
+  "notifications.bookingupdates": "Booking updates",
+  "notifications.promotions": "Promotions",
+} as const;

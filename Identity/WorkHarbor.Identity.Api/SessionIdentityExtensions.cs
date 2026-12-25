@@ -1,0 +1,20 @@
+using System.Security.Claims;
+using WorkHarbor.Identity.Application.Auth;
+using WorkHarbor.SharedKernel.AspNetCore;
+
+namespace WorkHarbor.Identity.Api;
+
+public static class SessionIdentityExtensions
+{
+    public static SessionIdentity? GetSessionIdentity(this ClaimsPrincipal principal)
+    {
+        var authCredentialClaim = principal.FindFirstValue(JwtSessionClaims.AuthCredentialId);
+        var sessionClaim = principal.FindFirstValue(JwtSessionClaims.SessionId);
+
+        return principal.GetUserId() is { } userId
+            && Guid.TryParse(authCredentialClaim, out var authCredentialId)
+            && Guid.TryParse(sessionClaim, out var sessionId)
+            ? new SessionIdentity(userId, authCredentialId, sessionId)
+            : null;
+    }
+}

@@ -1,0 +1,82 @@
+// Unreviewed machine translation (Arabic).
+import { appAr } from "./ar-app";
+import { findAr } from "./ar-find";
+import { setupAr } from "./ar-setup";
+import type { Translations } from "./en";
+
+export const ar: Translations = {
+  ...appAr,
+  ...findAr,
+  ...setupAr,
+  "language.title": "اللغة",
+  "language.footnote": "تم اختيارها حسب إعدادات هاتفك. يمكنك تغييرها في أي وقت من الإعدادات.",
+
+  "landing.welcome": "مرحبًا بك في",
+  "landing.tagline": "احجز متخصصين محليين موثوقين، أو اعرض خدماتك الخاصة كمتخصص.",
+  "landing.google": "المتابعة عبر Google",
+  "landing.apple": "المتابعة عبر Apple",
+  "landing.phone": "المتابعة برقم الهاتف",
+  "landing.legal": "بالمتابعة، فإنك توافق على الشروط وسياسة الخصوصية.",
+
+  "step.counter": "الخطوة {current} من {total}",
+  "common.continue": "متابعة",
+  "common.back": "رجوع",
+  "common.search": "بحث",
+  "common.noResults": "لا توجد نتائج",
+  "common.searchError": "تعذّر تحميل النتائج. حاول مرة أخرى.",
+  "common.retry": "إعادة المحاولة",
+
+  "phone.title": "لنتعرّف عليك",
+  "phone.subtitle": "سنستخدم هذا لإعداد ملفك الشخصي، وسنرسل إليك رمزًا للتحقق من هويتك.",
+  "phone.nameLabel": "الاسم الكامل",
+  "phone.namePlaceholder": "اسمك الكامل",
+  "phone.numberLabel": "رقم الهاتف",
+  "phone.numberPlaceholder": "00 000 0000",
+  "phone.countryTitle": "رمز الدولة",
+  "phone.footnote": "قد تُطبَّق رسوم الرسائل والبيانات المعتادة.",
+  "phone.nameRequired": "أدخل اسمك الكامل.",
+  "phone.numberInvalid": "أدخل رقم هاتف صالحًا.",
+
+  "verify.title": "أدخل الرمز",
+  "verify.subtitle": "أرسلنا رمزًا مكوّنًا من 6 أرقام إلى {phone}.",
+  "verify.changeNumber": "تغيير الرقم",
+  "verify.verified": "تم التحقق من الرمز",
+  "verify.wrongCode": "هذا الرمز غير صحيح. حاول مرة أخرى.",
+  "verify.devHint": "رمز التطوير: 123456",
+
+  "role.title": "كيف ستستخدم {brand}؟",
+  "role.subtitle": "يمكنك دائمًا تغيير ذلك لاحقًا من الإعدادات.",
+  "role.client.title": "أحتاج إلى مساعدة في عمل ما",
+  "role.client.subtitle": "ابحث عن متخصصين محليين واحجزهم",
+  "role.specialist.title": "أنا متخصص",
+  "role.specialist.subtitle": "اعرض خدماتك واحصل على حجوزات",
+
+  "location.hint": "ابحث عن عنوان أو حرّك الخريطة لتحديده",
+  "location.searchPlaceholder": "ابحث عن عنوان",
+  "location.searchTitle": "نتائج البحث",
+  "location.searchTooShort": "اكتب 3 أحرف على الأقل.",
+  "location.searchCredit": "© مساهمو OpenStreetMap",
+  "location.useCurrent": "استخدام موقعي الحالي",
+  "location.denied": "تم رفض إذن الموقع. ابحث عن عنوان أو حرّك الخريطة.",
+  "location.unavailable": "تعذّر تحديد موقعك. ابحث عن عنوان أو حرّك الخريطة.",
+  "location.finding": "جارٍ البحث عن العنوان...",
+  "location.noAddress": "لم يتم العثور على عنوان هنا.",
+  "location.lookupError": "تعذّر تحديد العنوان. حاول مرة أخرى.",
+  "location.unsupported": "لسنا متاحين في هذه الدولة بعد.",
+  "location.mapLoadError": "تعذّر تحميل الخريطة. حاول مرة أخرى.",
+  "location.country": "الدولة",
+  "location.city": "المدينة",
+  "location.cityCredit": "بيانات المدن © {source}\u200F، {license}",
+  "location.confirmTitle": "أكّد عنوانك",
+  "location.confirmSubtitle": "تُحدَّد الدولة والمدينة من موضع الدبوس. أضف المبنى أو الشقة ليتمكن المختصون من الوصول إليك.",
+  "location.address": "العنوان",
+  "location.addressHelp": "أضف المبنى أو الشقة إن لم يكونا مذكورين.",
+  "location.addressRequired": "أدخل عنوانك.",
+  "location.privateTitle": "إبقاء عنواني خاصًا",
+  "location.privateSubtitle": "لا يُشارَك إلا بعد قبولك حجزًا.",
+
+  "error.generic": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+  "error.network": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
+  "error.tooManyRequests": "يُرجى الانتظار {seconds} ث قبل المحاولة مرة أخرى.",
+  "error.tooManyRequestsGeneric": "أنت تفعل ذلك كثيرًا. انتظر قليلًا ثم حاول مرة أخرى.",
+};

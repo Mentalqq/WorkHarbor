@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common\WorkHarbor.SharedKernel\WorkHarbor.SharedKernel.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Specialists.Domain\WorkHarbor.Specialists.Domain.csproj" />
+    <ProjectReference Include="..\WorkHarbor.Specialists.Contracts\WorkHarbor.Specialists.Contracts.csproj" />
+    <ProjectReference Include="..\..\Identity\WorkHarbor.Identity.Contracts\WorkHarbor.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\Files\WorkHarbor.Files.Contracts\WorkHarbor.Files.Contracts.csproj" />
+    <ProjectReference Include="..\..\Locations\WorkHarbor.Locations.Contracts\WorkHarbor.Locations.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.10" />
+  </ItemGroup>
+
+</Project>

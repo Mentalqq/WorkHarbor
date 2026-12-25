@@ -1,0 +1,92 @@
+{
+  "trades": [
+    {
+      "key": "plumbing",
+      "name": "Plumbing",
+      "services": [
+        { "key": "plumbing.kitchen-sink-installation", "name": "Kitchen sink installation" },
+        { "key": "plumbing.leak-repair-per-visit", "name": "Leak repair (per visit)" },
+        { "key": "plumbing.pipe-installation", "name": "Pipe installation" },
+        { "key": "plumbing.leak-diagnosis-and-repair", "name": "Leak diagnosis and repair" },
+        { "key": "plumbing.water-heater-installation", "name": "Water heater installation" },
+        { "key": "plumbing.toilet-repair", "name": "Toilet repair" },
+        { "key": "plumbing.faucet-replacement", "name": "Faucet replacement" },
+        { "key": "plumbing.drain-cleaning", "name": "Drain cleaning" },
+        { "key": "plumbing.water-pressure-diagnostics", "name": "Water pressure diagnostics" },
+        { "key": "plumbing.boiler-maintenance", "name": "Boiler maintenance" }
+      ]
+    },
+    {
+      "key": "electrical",
+      "name": "Electrical",
+      "services": [
+        { "key": "electrical.outlet-installation", "name": "Outlet installation" },
+        { "key": "electrical.light-fixture-installation", "name": "Light fixture installation" },
+        { "key": "electrical.switch-replacement", "name": "Switch replacement" },
+        { "key": "electrical.wiring-repair", "name": "Wiring repair" },
+        { "key": "electrical.circuit-breaker-panel", "name": "Circuit breaker panel" },
+        { "key": "electrical.ceiling-fan-installation", "name": "Ceiling fan installation" },
+        { "key": "electrical.electrical-diagnostics", "name": "Electrical diagnostics" }
+      ]
+    },
+    {
+      "key": "cleaning",
+      "name": "Cleaning",
+      "services": [
+        { "key": "cleaning.regular-home-cleaning", "name": "Regular home cleaning" },
+        { "key": "cleaning.deep-cleaning", "name": "Deep cleaning" },
+        { "key": "cleaning.move-out-cleaning", "name": "Move-out cleaning" },
+        { "key": "cleaning.window-cleaning", "name": "Window cleaning" },
+        { "key": "cleaning.post-renovation-cleaning", "name": "Post-renovation cleaning" },
+        { "key": "cleaning.carpet-cleaning", "name": "Carpet cleaning" }
+      ]
+    },
+    {
+      "key": "carpentry",
+      "name": "Carpentry",
+      "services": [
+        { "key": "carpentry.door-installation", "name": "Door installation" },
+        { "key": "carpentry.furniture-assembly", "name": "Furniture assembly" },
+        { "key": "carpentry.shelf-installation", "name": "Shelf installation" },
+        { "key": "carpentry.cabinet-repair", "name": "Cabinet repair" },
+        { "key": "carpentry.custom-furniture", "name": "Custom furniture" },
+        { "key": "carpentry.floor-repair", "name": "Floor repair" }
+      ]
+    },
+    {
+      "key": "painting",
+      "name": "Painting",
+      "services": [
+        { "key": "painting.interior-wall-painting", "name": "Interior wall painting" },
+        { "key": "painting.exterior-painting", "name": "Exterior painting" },
+        { "key": "painting.ceiling-painting", "name": "Ceiling painting" },
+        { "key": "painting.wallpaper-installation", "name": "Wallpaper installation" },
+        { "key": "painting.surface-preparation", "name": "Surface preparation" },
+        { "key": "painting.furniture-painting", "name": "Furniture painting" }
+      ]
+    },
+    {
+      "key": "handyman",
+      "name": "Handyman",
+      "services": [
+        { "key": "handyman.tv-mounting", "name": "TV mounting" },
+        { "key": "handyman.small-home-repairs", "name": "Small home repairs" },
+        { "key": "handyman.curtain-rod-installation", "name": "Curtain rod installation" },
+        { "key": "handyman.picture-hanging", "name": "Picture hanging" },
+        { "key": "handyman.door-lock-replacement", "name": "Door lock replacement" },
+        { "key": "handyman.furniture-assembly", "name": "Furniture assembly" }
+      ]
+    },
+    {
+      "key": "hvac",
+      "name": "HVAC",
+      "services": [
+        { "key": "hvac.air-conditioner-installation", "name": "Air conditioner installation" },
+        { "key": "hvac.air-conditioner-servicing", "name": "Air conditioner servicing" },
+        { "key": "hvac.air-conditioner-repair", "name": "Air conditioner repair" },
+        { "key": "hvac.heating-repair", "name": "Heating repair" },
+        { "key": "hvac.ventilation-cleaning", "name": "Ventilation cleaning" }
+      ]
+    }
+  ]
+}

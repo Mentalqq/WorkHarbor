@@ -1,0 +1,92 @@
+<Solution>
+  <Folder Name="/Bookings/">
+    <Project Path="Bookings/WorkHarbor.Bookings.Api/WorkHarbor.Bookings.Api.csproj" />
+    <Project Path="Bookings/WorkHarbor.Bookings.Application/WorkHarbor.Bookings.Application.csproj" />
+    <Project Path="Bookings/WorkHarbor.Bookings.Contracts/WorkHarbor.Bookings.Contracts.csproj" />
+    <Project Path="Bookings/WorkHarbor.Bookings.Domain/WorkHarbor.Bookings.Domain.csproj" />
+    <Project Path="Bookings/WorkHarbor.Bookings.Infrastructure/WorkHarbor.Bookings.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Bookings/Test/Unit/">
+    <Project Path="Bookings/Test/Unit/WorkHarbor.Bookings.Application.Tests/WorkHarbor.Bookings.Application.Tests.csproj" />
+    <Project Path="Bookings/Test/Unit/WorkHarbor.Bookings.Domain.Tests/WorkHarbor.Bookings.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Common/">
+    <Project Path="Common/WorkHarbor.SharedKernel/WorkHarbor.SharedKernel.csproj" />
+    <Project Path="Common/WorkHarbor.SharedKernel.AspNetCore/WorkHarbor.SharedKernel.AspNetCore.csproj" />
+    <Project Path="Common/WorkHarbor.SharedKernel.Persistence/WorkHarbor.SharedKernel.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/Common/Test/Unit/">
+    <Project Path="Common/Test/Unit/WorkHarbor.Architecture.Tests/WorkHarbor.Architecture.Tests.csproj" />
+    <Project Path="Common/Test/Unit/WorkHarbor.SharedKernel.Persistence.Tests/WorkHarbor.SharedKernel.Persistence.Tests.csproj" />
+    <Project Path="Common/Test/Unit/WorkHarbor.SharedKernel.Tests/WorkHarbor.SharedKernel.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Files/">
+    <Project Path="Files/WorkHarbor.Files.Api/WorkHarbor.Files.Api.csproj" />
+    <Project Path="Files/WorkHarbor.Files.Application/WorkHarbor.Files.Application.csproj" />
+    <Project Path="Files/WorkHarbor.Files.Contracts/WorkHarbor.Files.Contracts.csproj" />
+    <Project Path="Files/WorkHarbor.Files.Domain/WorkHarbor.Files.Domain.csproj" />
+    <Project Path="Files/WorkHarbor.Files.Infrastructure/WorkHarbor.Files.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Files/Test/Unit/">
+    <Project Path="Files/Test/Unit/WorkHarbor.Files.Application.Tests/WorkHarbor.Files.Application.Tests.csproj" />
+    <Project Path="Files/Test/Unit/WorkHarbor.Files.Domain.Tests/WorkHarbor.Files.Domain.Tests.csproj" />
+    <Project Path="Files/Test/Unit/WorkHarbor.Files.Infrastructure.Tests/WorkHarbor.Files.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Host/">
+    <Project Path="Host/WorkHarbor.Host/WorkHarbor.Host.csproj" />
+  </Folder>
+  <Folder Name="/Identity/">
+    <Project Path="Identity/WorkHarbor.Identity.Api/WorkHarbor.Identity.Api.csproj" />
+    <Project Path="Identity/WorkHarbor.Identity.Application/WorkHarbor.Identity.Application.csproj" />
+    <Project Path="Identity/WorkHarbor.Identity.Contracts/WorkHarbor.Identity.Contracts.csproj" />
+    <Project Path="Identity/WorkHarbor.Identity.Domain/WorkHarbor.Identity.Domain.csproj" />
+    <Project Path="Identity/WorkHarbor.Identity.Infrastructure/WorkHarbor.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Identity/Test/Unit/">
+    <Project Path="Identity/Test/Unit/WorkHarbor.Identity.Application.Tests/WorkHarbor.Identity.Application.Tests.csproj" />
+    <Project Path="Identity/Test/Unit/WorkHarbor.Identity.Domain.Tests/WorkHarbor.Identity.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Locations/">
+    <Project Path="Locations/WorkHarbor.Locations.Api/WorkHarbor.Locations.Api.csproj" />
+    <Project Path="Locations/WorkHarbor.Locations.Application/WorkHarbor.Locations.Application.csproj" />
+    <Project Path="Locations/WorkHarbor.Locations.Contracts/WorkHarbor.Locations.Contracts.csproj" />
+    <Project Path="Locations/WorkHarbor.Locations.Domain/WorkHarbor.Locations.Domain.csproj" />
+    <Project Path="Locations/WorkHarbor.Locations.Infrastructure/WorkHarbor.Locations.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Locations/Test/Unit/">
+    <Project Path="Locations/Test/Unit/WorkHarbor.Locations.Application.Tests/WorkHarbor.Locations.Application.Tests.csproj" />
+    <Project Path="Locations/Test/Unit/WorkHarbor.Locations.Domain.Tests/WorkHarbor.Locations.Domain.Tests.csproj" />
+    <Project Path="Locations/Test/Unit/WorkHarbor.Locations.Infrastructure.Tests/WorkHarbor.Locations.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Messages/">
+    <Project Path="Messages/WorkHarbor.Messages.Api/WorkHarbor.Messages.Api.csproj" />
+    <Project Path="Messages/WorkHarbor.Messages.Application/WorkHarbor.Messages.Application.csproj" />
+    <Project Path="Messages/WorkHarbor.Messages.Domain/WorkHarbor.Messages.Domain.csproj" />
+    <Project Path="Messages/WorkHarbor.Messages.Infrastructure/WorkHarbor.Messages.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Messages/Test/Unit/">
+    <Project Path="Messages/Test/Unit/WorkHarbor.Messages.Application.Tests/WorkHarbor.Messages.Application.Tests.csproj" />
+    <Project Path="Messages/Test/Unit/WorkHarbor.Messages.Domain.Tests/WorkHarbor.Messages.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Notifications/">
+    <Project Path="Notifications/WorkHarbor.Notifications.Api/WorkHarbor.Notifications.Api.csproj" />
+    <Project Path="Notifications/WorkHarbor.Notifications.Application/WorkHarbor.Notifications.Application.csproj" />
+    <Project Path="Notifications/WorkHarbor.Notifications.Domain/WorkHarbor.Notifications.Domain.csproj" />
+    <Project Path="Notifications/WorkHarbor.Notifications.Infrastructure/WorkHarbor.Notifications.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Notifications/Test/Unit/">
+    <Project Path="Notifications/Test/Unit/WorkHarbor.Notifications.Application.Tests/WorkHarbor.Notifications.Application.Tests.csproj" />
+    <Project Path="Notifications/Test/Unit/WorkHarbor.Notifications.Domain.Tests/WorkHarbor.Notifications.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Specialists/">
+    <Project Path="Specialists/WorkHarbor.Specialists.Api/WorkHarbor.Specialists.Api.csproj" />
+    <Project Path="Specialists/WorkHarbor.Specialists.Application/WorkHarbor.Specialists.Application.csproj" />
+    <Project Path="Specialists/WorkHarbor.Specialists.Contracts/WorkHarbor.Specialists.Contracts.csproj" />
+    <Project Path="Specialists/WorkHarbor.Specialists.Domain/WorkHarbor.Specialists.Domain.csproj" />
+    <Project Path="Specialists/WorkHarbor.Specialists.Infrastructure/WorkHarbor.Specialists.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Specialists/Test/Unit/">
+    <Project Path="Specialists/Test/Unit/WorkHarbor.Specialists.Application.Tests/WorkHarbor.Specialists.Application.Tests.csproj" />
+    <Project Path="Specialists/Test/Unit/WorkHarbor.Specialists.Domain.Tests/WorkHarbor.Specialists.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
