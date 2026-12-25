@@ -10,6 +10,9 @@ import { conversationsApi } from "../lib/conversations-api";
 import type { Page } from "../lib/paging";
 import { deferred } from "../test-support/deferred";
 
+let mockStatus = "signedIn";
+jest.mock("../lib/session", () => ({ useSession: () => ({ status: mockStatus }) }));
+
 const wait = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 const pageOf = (total: number, page: number): Page<number> => ({ items: [page], page, pageSize: 20, total });
 
@@ -69,6 +72,20 @@ describe("usePolling", () => {
 });
 
 describe("useUnreadCount", () => {
+  afterEach(() => {
+    mockStatus = "signedIn";
+  });
+
+  it.each(["loading", "signedOut", "unreachable"])("asks nothing while %s", async (status) => {
+    mockStatus = status;
+    const unread = jest.spyOn(conversationsApi, "unreadCount");
+
+    await renderHook(useUnreadCount);
+    await wait(60_000);
+
+    expect(unread).not.toHaveBeenCalled();
+  });
+
   it("polls the count and keeps the last one when a poll fails", async () => {
     jest
       .spyOn(conversationsApi, "unreadCount")

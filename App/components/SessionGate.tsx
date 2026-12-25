@@ -5,14 +5,16 @@ import { useTranslation } from "../lib/language";
 import { useSession } from "../lib/session";
 import { ErrorBanner } from "./ErrorBanner";
 import { ErrorState } from "./ErrorState";
+import { LoadingView } from "./LoadingView";
 import { SecondaryButton } from "./SecondaryButton";
 
-// Replaces the whole navigator, so no route has to handle the "unreachable" session itself.
+// Holds back the whole navigator: a route mounted while restoring would send requests without a token.
 export function SessionGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const session = useSession();
   const leaving = useAction();
 
+  if (session.status === "loading") return <LoadingView />;
   if (session.status !== "unreachable") return children;
 
   return (
