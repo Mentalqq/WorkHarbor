@@ -31,6 +31,7 @@ In development, not released.
 - **Sessions can be revoked.** Refresh tokens are stored as hashes and rotated on every use. Replaying an old one ends the
   whole session family.
 - **Working hours survive clock changes.** They are stored as local time with a time zone, including night shifts.
+- **Abuse is limited.** Sign-in, refresh and address search are rate-limited, and SMS codes are stored only as keyed hashes.
 - **Uploads are not trusted.** Photos are checked by signature, limited by size and pixel count, then re-encoded.
 
 More: [architecture](docs/architecture.md) and [decisions with their costs](docs/decisions.md).
@@ -64,4 +65,4 @@ dotnet test WorkHarbor.slnx
 cd App && npm ci && npm run typecheck
 ```
 
-There are 609 unit and architecture tests. The app has a typecheck but no tests yet.
+There are 631 unit and architecture tests. The app has a typecheck but no tests yet.

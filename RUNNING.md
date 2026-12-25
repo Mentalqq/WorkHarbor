@@ -46,7 +46,7 @@ docker exec workharbor-postgres psql -U postgres -c "DROP DATABASE workharbor_id
 
 Address lookup calls Nominatim through the backend (`Locations:Geocoding` in `appsettings.json`), so the host needs internet access.
 
-On the first start the host downloads region and city data for Egypt and Ukraine from GeoNames, which needs internet access. It is skipped once the database has any countries. If that first download fails, recreate the database with `.\Scripts\dev-db.ps1 reset -Modules locations`.
+On the first start the host downloads region and city data for Egypt and Ukraine from GeoNames, which needs internet access. The import is all or nothing: if a download fails, the start fails and the next start tries again. It is skipped once the database has any countries.
 
 ### Dev databases and test data (Scripts/)
 
@@ -102,6 +102,20 @@ Development mocks everything:
 | Backend (`WorkHarbor.Host`) | 5213 |
 | PostgreSQL (`workharbor-postgres`) | 5434 |
 | Expo/Metro dev server | 8081 |
+
+## Outside Development
+
+The host does not start until real SMS and Google/Apple providers are registered. It also needs these settings, shown as environment variables:
+
+| Setting | Purpose |
+|---|---|
+| `ConnectionStrings__Identity`, `__Locations`, `__Specialists`, `__Files`, `__Notifications` | One database per module. Migrations are not applied automatically |
+| `Jwt__SigningKey` | Signs access tokens, at least 32 bytes |
+| `Otp__HashKey` | Keys the stored SMS code hashes, at least 32 bytes |
+| `ForwardedHeaders__KnownProxies__0` or `ForwardedHeaders__KnownNetworks__0` | The reverse proxy's IP address or CIDR range. Without it every client seems to come from the proxy and shares one rate limit |
+| `ASPNETCORE_HTTPS_PORT` | The public HTTPS port. Without it HTTP requests are not redirected |
+
+Health checks: `/health/live` says the process is up, `/health` also checks all five databases and returns 503 if one is unreachable. A probe over plain HTTP gets a redirect once the HTTPS port is set.
 
 ## Adding a migration
 

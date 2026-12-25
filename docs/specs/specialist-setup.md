@@ -30,7 +30,7 @@ Own module, own schema/DbContext, `.Contracts` from day one (Identity needs it i
   region/city data. `TimeFormat` is an enum (`TwelveHour`/`TwentyFourHour`), e.g. Ukraine 24h, Egypt 12h.
 - `RegionEntity` (CountryId, EnglishName), `CityEntity` (RegionId, EnglishName, TimeZoneId) — down to village
   level. `TimeZoneId` satisfies T2, sourced from the same import.
-- Data source: GeoNames (CC BY 4.0 — attribution owed, later UI task, not a blocker).
+- Data source: GeoNames (CC BY 4.0 — credited on the confirm-address screen).
 - Launch scope: Egypt + Ukraine only; Russia/USA deferred — add rows + import + flip
   `IsEnabled` later, not a redesign.
 - Endpoints: `GET /api/locations/countries` (`[AllowAnonymous]` — needed before login), `GET
